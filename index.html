@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a2989">
+<title>Figurengenerator</title>
+<meta name="description" content="Flache Tabletop-Figuren mit Base selbst gestalten und als Druckdatei für den 3D-Drucker laden.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a2989'/%3E%3Cpath d='M8 13a8 8 0 0 1 16 0v7l-3 4H11l-3-4z' fill='%23fff'/%3E%3Cpath d='M10 13h5v3h-5zM17 13h5v3h-5z' fill='%230a2989'/%3E%3Cpath d='M15.2 4.5h1.6V24h-1.6z' fill='%23ffb44a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fira-sans@5.3.1/latin-400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fira-sans@5.3.1/latin-500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fira-sans@5.3.1/latin-600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/archivo-black@5.3.1/latin-400.css">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<header class="kopf">
+  <a class="marke" href="./" aria-label="Figurengenerator">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0a2989"/><path d="M8 13a8 8 0 0 1 16 0v7l-3 4H11l-3-4z" fill="#fff"/><path d="M10 13h5v3h-5zM17 13h5v3h-5z" fill="#0a2989"/><path d="M15.2 4.5h1.6V24h-1.6z" fill="#ffb44a"/></svg>
+    <b>Figurengenerator</b><span class="etikett" id="ver"></span>
+  </a>
+  <nav>
+    <button id="btnLink" title="Link mit allen Einstellungen kopieren">Link</button>
+    <button id="btnSave" title="Einstellungen als Datei speichern">Speichern</button>
+    <label title="Gespeicherte Einstellungen laden" tabindex="0">Laden<input id="fileLoad" type="file" accept=".json,application/json" hidden></label>
+    <a id="hilfe" href="https://github.com/" target="_blank" rel="noopener">Hilfe</a>
+  </nav>
+</header>
+
+<main class="werkstatt">
+  <section class="buehne" aria-label="Ansicht">
+    <div id="three"></div>
+    <canvas id="flach" hidden></canvas>
+    <div class="umschalter" id="ansicht" role="group" aria-label="Ansicht wählen">
+      <button data-v="figur" aria-pressed="true">Figur</button><button data-v="trupp" aria-pressed="false">Trupp</button><button data-v="flach" aria-pressed="false">Druckbild</button><button data-v="platte" aria-pressed="false">Platte</button>
+    </div>
+    <div class="buehne-werkzeug">
+      <button id="btnZurueck" title="Letzte Änderung zurücknehmen" aria-label="Letzte Änderung zurücknehmen" disabled><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+      <button id="btnWenden" title="Rückseite zeigen" aria-label="Rückseite zeigen"><svg viewBox="0 0 24 24"><path d="M12 3v18M8 7H4v10h4M16 7l4 5-4 5"/></svg></button>
+      <button id="btnMitte" title="Ansicht zurücksetzen" aria-label="Ansicht zurücksetzen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    </div>
+    <div class="spulenliste" id="legende"></div>
+    <div class="rechnet" id="busy" hidden><i></i><span id="busyText">Rechne …</span></div>
+  </section>
+
+  <aside class="leiste">
+    <div class="leiste-inhalt" id="inhalt">
+      <details class="step" id="st1" open><summary><span class="no">1</span><b>Figur</b><small data-sum="1"></small></summary>
+        <p class="sublabel">Vorlagen</p>
+        <div class="streifen" id="vorlagen"></div>
+        <p class="sublabel">Volk</p>
+        <div class="opts bild" id="volk"></div>
+        <div class="row">
+          <button class="btn quiet" id="btnWuerfel2"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h.01M15 15h.01M15 9h.01M9 15h.01"/></svg>Dieses Volk würfeln</button>
+          <button class="btn quiet" id="btnSpiegel" aria-pressed="false">Spiegeln</button>
+        </div>
+      </details>
+
+      <details class="step" id="st2"><summary><span class="no">2</span><b>Kopf</b><small data-sum="2"></small></summary>
+        <p class="sublabel">Gesicht</p><div class="opts bild" id="gesicht"></div>
+        <p class="sublabel">Kopfbedeckung</p><div class="opts bild" id="kopf"></div>
+        <div data-nur="haar"><p class="sublabel">Haare</p><div class="opts bild" id="haar"></div></div>
+        <div data-nur="bart"><p class="sublabel">Bart</p><div class="opts bild" id="bart"></div></div>
+      </details>
+
+      <details class="step" id="st3"><summary><span class="no">3</span><b>Ausrüstung</b><small data-sum="3"></small></summary>
+        <p class="sublabel">Haltung</p><div class="opts bild drei" id="haltung"></div>
+        <p class="sublabel">Waffe</p><div class="opts bild" id="waffe"></div>
+        <p class="sublabel">Zweite Hand</p><div class="opts bild" id="neben"></div>
+        <div data-nur="ruestung"><p class="sublabel">Kleidung und Rüstung</p><div class="opts bild drei" id="ruestung"></div></div>
+        <p class="sublabel">Rücken</p><div class="opts bild drei" id="ruecken"></div>
+        <p class="sublabel">Zeichen auf Schild, Brust, Umhang und Banner</p><div class="opts bild fuenf" id="emblem"></div>
+        <p class="hint" id="passHinweis"></p>
+      </details>
+
+      <details class="step" id="st4"><summary><span class="no">4</span><b>Farben</b><small data-sum="4"></small></summary>
+        <p class="sublabel">Vier Filamente im AMS <small>antippen zum Ändern</small></p>
+        <div class="faecher" id="faecher"></div>
+        <div class="palette" id="palette" hidden></div>
+        <p class="sublabel">Welche Farbe wofür</p>
+        <div id="rollen"></div>
+        <button class="btn quiet small" id="btnFarbStandard">Standardfarben des Volks</button>
+        <p class="hint">Alle Farben liegen in den ersten und letzten drei Schichten. Wie viele Figuren auf der Platte liegen, ändert an der Zahl der Farbwechsel nichts.</p>
+      </details>
+
+      <details class="step" id="st5"><summary><span class="no">5</span><b>Größe und Base</b><small data-sum="5"></small></summary>
+        <p class="sublabel">Maßstab <small>gilt für den ganzen Trupp</small></p>
+        <div class="seg" id="massstab"></div>
+        <p class="hint" id="groesseHinweis"></p>
+        <p class="sublabel">Zeichenstil</p>
+        <div class="opts bild zwei" id="stil"></div>
+        <p class="sublabel">Boden der Base</p><div class="opts bild" id="boden"></div>
+        <p class="sublabel">Durchmesser der Base</p><div class="seg umbruch" id="groesse"></div>
+        <p class="sublabel">Form der Base</p><div class="seg" id="form"></div>
+        <label class="haken"><input type="checkbox" id="rand"> Farbiger Rand <small>zeigt, wer zusammengehört</small></label>
+        <label class="field"><span>Schrift auf der Base <small>z. B. der Name der Spielfigur</small></span><input class="input" id="text" type="text" maxlength="24" autocomplete="off"></label>
+      </details>
+
+      <details class="step" id="st6"><summary><span class="no">6</span><b>Trupp</b><small data-sum="6"></small></summary>
+        <div id="truppliste"></div>
+        <div class="row">
+          <button class="btn quiet" id="btnNeu">Neue Figur</button>
+          <button class="btn quiet" id="btnKopie">Kopie anlegen</button>
+        </div>
+        <label class="haken"><input type="checkbox" id="nummern"> Basen durchnummerieren</label>
+        <button class="btn quiet small" id="btnFarbAlle">Diese vier Filamente für alle Figuren</button>
+        <p class="hint" id="truppHinweis"></p>
+        <label class="field"><span>Hersteller <small>wird unter die Base geprägt</small></span><input class="input" id="hersteller" type="text" maxlength="40" autocomplete="off"></label>
+        <label class="field"><span>Charge <small>leer: Datum-P1S</small></span><input class="input" id="charge" type="text" maxlength="24" autocomplete="off"></label>
+      </details>
+
+      <section id="ergebnis" class="ergebnis" hidden>
+        <h2>Ergebnis</h2>
+        <dl class="zusammenfassung" id="stats"></dl>
+        <ul id="warns" class="warns"></ul>
+        <div class="knoepfe">
+          <button class="btn" id="dl3mf">Bambu-Projekt (.3mf)</button>
+          <button class="btn quiet" id="dlStl">STL-Teile (.zip)</button>
+          <button class="btn quiet" id="dlRep">Prüfbericht (.txt)</button>
+        </div>
+        <h2>Zusammenbau</h2>
+        <ul id="bau" class="bau"></ul>
+      </section>
+    </div>
+    <div class="leiste-fuss">
+      <div class="was"><b id="fussTitel"></b><span id="fussText"></span></div>
+      <button class="btn big" id="btnWuerfel" aria-label="Zufällige Figur"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h.01M15 15h.01M15 9h.01M9 15h.01M12 12h.01"/></svg><span>Würfeln</span></button>
+      <button class="btn primary big" id="btnLaden" disabled>Projekt laden</button>
+    </div>
+  </aside>
+</main>
+<div class="toast" id="toast" hidden role="status"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
