@@ -4,34 +4,35 @@ Wünsche und offene Punkte. Neue Wünsche aus dem Chat hier und im Wissensspeich
 
 ## Für die nächste Version
 
-1. **Waffen rutschen hinters Ohr** (Lennart, 22.12.2026): Bei Figuren mit langen Ohren verschwindet die Waffe manchmal hinter dem Ohr.
-   - *Ursache:* In der Vorderansicht liegen die Ohren über der Waffe (`z` 45 bei Elf und Goblin, sonst 39; Waffe 31,5, Hand 33). In der Rückansicht ist es genauso (`zb` 77 bzw. 39 gegen 31,5) – die Waffe steckt also von beiden Seiten gesehen hinter dem Ohr, und das sieht falsch aus.
-   - *Betroffen* (nachgemessen im Maßstab 32 mm, mehr als 1,5 mm² verdeckt): vor allem der Goblin, bei 45 von 72 Kombinationen aus Haltung und Waffe oder Zweithand, im Angriff teils die halbe Waffe (Hackmesser 51 %). Elf bei 20 von 72, höchstens 9 % der Waffe. Bei den übrigen Völkern nur einzelne, meist Doppelaxt und Hammer, beim Troll auch die Armbrust.
-   - *Lösungsidee, noch nicht ausprobiert:* In der Vorderansicht die Ohren knapp unter die Waffe legen (`kopfTeile` in `js/figur/koepfe.js`), hinten bleiben sie oben. Beim Goblin zusätzlich die Waffe weiter nach außen halten oder drehen (`haltung` in `js/figur/figur.js`), damit sich die Umrisse weniger überschneiden. Danach alle Völker, Haltungen und Waffen auf Kontaktbögen ansehen, auch mit Schulterplatten und Helmen.
-2. **Weniger kindlich, kein Kinderspielzeug** (Lennart, 22.12.2026): Die Figuren sollen erwachsener wirken.
-   - *Was heute kindlich wirkt* (Claudes Einschätzung): große Köpfe – Mensch und Ork sind 2,7 Köpfe hoch, der Goblin nur 2,0 –, runde Augen mit Pupillen, grinsende Münder, weiche Formen, bunte Farben.
-   - *Richtung, noch nicht ausprobiert:* schlankere Proportionen (etwa 4 bis 5 Köpfe hoch), kantigere Umrisse, Augen als schmale Schlitze oder im Schatten von Helm und Kapuze, harte Schattenflächen wie bei einem Holzschnitt, gedecktere Standardfarben aus der Palette, kräftigere Posen.
-   - *Zählt auch rechtlich:* Ein Hinweis „kein Spielzeug“ hilft nicht, wenn eine Figur wie Spielzeug aussieht; Produkte für Erwachsene sollen als solche gestaltet sein (Wissensspeicher 03, Abschnitt F). Die Frage an die IHK bleibt trotzdem offen.
-   - *Vorgehen:* Der neue Stil betrifft alle Zeichnungen in `js/figur/`. Deshalb zuerst zwei, drei Stilproben an Ork und Ritterin zeigen, Lennart wählt aus, erst dann alle Völker umzeichnen.
-3. **Keine dünnen Linien** (Lennart, 22.12.2026): dünne Linien usw. vermeiden.
-   - *Heute* (gemessen an den 18 Vorlagen in 32 mm): Konturen 0,65 mm, Striche in Gesicht und Kleidung 0,66 mm, also je nur eine Druckbahn. Rund ein Viertel der schwarzen Innenflächen ist schmaler als 0,8 mm. Bei 40 mm sind Konturen und Striche gut 0,8 mm breit, nur noch 4 % sind schmaler. Im Umriss (Bogensehne, Pfeile, Schäfte) ist nichts schmaler als 1,0 mm.
-   - *Ziel:* nichts unter 0,8 mm (zwei Bahnen), Konturen eher 1 mm, dünne Teile im Umriss kräftiger. Einzelheiten als Flächen statt als Striche zeichnen; Falten, Nieten, Haar- und Fellstriche weglassen oder zusammenfassen. Auch die Base durchsehen (Fugen, Grashalme, Schrift).
-   - *Nur `MIN` und `konturBreite` in `js/umriss.js` hochzusetzen reicht voraussichtlich nicht:* Die Striche stehen fest in den Zeichnungen (meist 1,9 Einheiten), und bei dickeren Linien laufen die Gesichter zu. Deshalb zusammen mit Wunsch 2 umsetzen – weniger, größere und kantigere Flächen helfen beidem.
-   - *Mindestmaße abgleichen:* Für die Untersetzer legt Auftrag 4 des Modellplans sie fest (Wissensspeicher 09 und 15, Punkt 41, am 22.12.2026 noch offen) – möglichst dieselben Werte nehmen.
+Zurzeit kein offener Wunsch. Als Nächstes kommen die Ergebnisse des Probedrucks (unten, Punkt 1).
+
+## Umgesetzt in 2.0 (22.12.2026)
+
+1. **Waffen rutschen hinters Ohr** (Lennart, 22.12.2026) – behoben. Die Ohren lagen in der Zeichnung von vorn und von hinten über der Waffe. Jetzt liegen Ohren und Hörner auf beiden Seiten unter allem, was die Figur in den Händen hält (`ohr` und `waffe` an den Teilen, geprüft in `test/regeln_test.mjs` für alle Kombinationen).
+2. **Weniger kindlich, kein Kinderspielzeug** (Lennart, 22.12.2026) – alle Völker, Rüstungen, Waffen und Zeichen neu gezeichnet im Stil A „Klare Kontur“, den Lennart aus drei Stilproben gewählt hat (Zweig `stilproben`). Mensch 4½, Ork gut 3 Köpfe hoch statt 2,7; Augen als Schlitze ohne Pupillen; kantige Umrisse; gedecktere Farben; Base ohne bunten Rand.
+3. **Keine dünnen Linien** (Lennart, 22.12.2026) – dieselben Mindestmaße wie bei den Untersetzern (Wissensspeicher 09): 1,0 mm breit, Farbflecken 3 mm², Spitzen laufen kurz bis 0,5 mm aus. Bei 28 mm im selben Verhältnis 0,9 mm und 2,3 mm². Bisher waren es bei 32 mm rund 0,65 mm. Auch Fugen, Halme und Risse auf der Base sind jetzt 1,05 mm breit.
+   - *Ausnahme:* Namen auf kleinen Bases. Bei 25 bis 32 mm Durchmesser ist nur Platz für 3,4 bis 4,6 mm hohe Schrift, die Striche sind dort 0,8 bis 1,0 mm breit. Die Schrift liegt oben auf der fertigen Base und muss nicht auf der Druckplatte haften.
+4. **Pixel-Stil gestrichen** (Lennart, 22.12.2026). Links und Dateien aus Version 1.0 lassen sich weiter öffnen.
+
+Dazu ohne eigenen Wunsch: beide Augen bleiben unter jeder Frisur und Kopfbedeckung frei, Zeichen heben sich immer vom Stoff ab, die Laterne hängt neben der Figur statt vor dem Bein, die Base wächst mit, wenn eine Figur breit steht.
 
 ## Wünsche von Lennart (21./22.12.2026) – umgesetzt in 1.0
 
 - Figurengenerator für Tabletop-Spiele, allgemein, an keine Lizenz angelehnt; Orks, Elfen usw. zur Auswahl, Farben und Waffen anpassbar.
 - Flache Figuren mit Dicke, die von allein stehen, dazu eine runde Base.
-- Übliche Tabletop-Größen, dazu größere Figuren; vereinfachte Darstellung (Comic oder Pixel), damit es gut druckbar bleibt.
+- Übliche Tabletop-Größen, dazu größere Figuren; vereinfachte Darstellung, damit es gut druckbar bleibt.
 - Farbige Rückansicht.
 
 ## Offen (Stand 22.12.2026)
 
-1. **Probedruck und Bambu Studio:** eine Projektdatei öffnen und slicen, dann eine Probeplatte in 32 mm drucken – am einfachsten Ork, Skelett und Goblin mit denselben vier Filamenten Schwarz, Grün, Marineblau und Weiß (die stecken für die Stadtkarten ohnehin im AMS), rund 1 h 20 min. Prüfen: Sitz im Schlitz (Spiel 0,2 mm, Klemmrippen 0,3 mm), Standfestigkeit, Deckkraft von Weiß und Beige auf dem schwarzen Kern (0,6 mm), ob kleine Teile in der ersten Schicht haften (Pupillen, Nasenlöcher, Augenweiß), Lesbarkeit von Name und Unterseite. Danach die Werte in `js/params.js` (`DRUCK`) und die Zeitformel in `js/export.js` (`FLUSS`, `TEIL_S`) anpassen.
-2. **Feine Teile:** steht jetzt oben als Wunsch 3. Der Probedruck zeigt, ab welcher Breite Linien und Punkte sicher haften – den Wert dort übernehmen.
+1. **Probedruck und Bambu Studio:** `Figuren_Probeplatte_2.0_32mm.3mf` aus dem Chat vom 22.12.2026 öffnen, slicen und drucken – Ritterin, Ork, Skelett und Goblin mit den vier Filamenten der Stadtkarten (Schwarz, Weiß, Marineblau, Grün). Prüfen: Sitz im Schlitz (Spiel 0,2 mm, Klemmrippen 0,3 mm), Standfestigkeit, Deckkraft von Weiß auf dem schwarzen Kern (0,6 mm), ob kleine Teile in der ersten Schicht haften (Augen, Hauer, Hände), Lesbarkeit von Name und Unterseite. Danach die Werte in `js/params.js` (`DRUCK`), die Mindestmaße in `js/umriss.js` (`minBreite`, `minFleck`) und die Zeitformel in `js/export.js` (`FLUSS`, `TEIL_S`) anpassen.
+2. **Mindestmaße der Untersetzer:** Ändern sie sich nach Finns Testdruck (Wissensspeicher 09), hier nachziehen.
 3. **Echtes Handy:** Seite auf iPhone (Safari) und Android (Chrome) ausprobieren.
 4. **Spielzeug-Frage** vor einem Verkauf klären (Wissensspeicher 03 und 15).
+
+## Hinweis für die anderen Generatoren
+
+`offset2` in `js/lib/geo.js` (Clipper) konnte in seltenen Fällen eine ganze Farbfläche verschwinden lassen: Liegt unten an der Form ein Splitter ohne Fläche, läuft der Versatz verkehrt herum. Hier ist das seit 2.0 abgefangen (`versatzSicher`). Dieselbe Funktion ohne diese Absicherung steckt im Brückengenerator (`js/lib/geo.js`) und im Generator 3D-Shop (`quellcode/stadtkarte/src/core/geo.js`). Ob der Fehler dort je auftritt, ist nicht untersucht.
 
 ## Ideen
 

@@ -3,7 +3,8 @@ import { zipSync } from './vendor.js';
 import { meshCheck, fixDegenerates, plateDensity, SWAP_SECONDS, START_SECONDS } from './lib/checks.js';
 import { writeSTL } from './lib/stl.js';
 import { writeProject } from './lib/b3mf.js';
-import { DRUCK, STILE, fmt, safeName, VERSION } from './params.js';
+import { minBreite, minFleck } from './umriss.js';
+import { DRUCK, fmt, mmJeEinheit, safeName, VERSION } from './params.js';
 
 /**
  * Druckeinstellungen, die in der Projektdatei stehen (Abweichungen vom Prozess „0.20mm Standard“):
@@ -12,8 +13,9 @@ import { DRUCK, STILE, fmt, safeName, VERSION } from './params.js';
  */
 export const PROZESS = { sparse_infill_density: '100%', sparse_infill_pattern: 'zig-zag', wall_generator: 'arachne', seam_position: 'back' };
 
-// Richtwerte, geeicht an sechs Testschnitten mit PrusaSlicer (test/p1s.ini, 1 bis 18 Figuren, 32 und 54 mm; Abweichung bis 12 %):
-// 8 mm³/s im Mittel und 190 s je Teil für die vielen kurzen Bahnen. Dazu Farbwechsel, Turm und Vorlauf. Echte Drucke stehen aus.
+// Richtwerte, geeicht an Testschnitten mit PrusaSlicer (test/p1s.ini) und für Version 2.0 an elf Platten nachgeprüft
+// (1 bis 10 Figuren, 28, 32 und 54 mm): Die Gesamtzeit weicht −7 bis +10 % ab. 8 mm³/s im Mittel und 190 s je Teil für die
+// vielen kurzen Bahnen, dazu Farbwechsel, Turm und Vorlauf. Echte Drucke stehen aus.
 const FLUSS = 8, TEIL_S = 190;
 
 export function richtwerte(res) {
@@ -96,7 +98,7 @@ export function makeStlZip(res) {
   return zipSync(files, { level: 6 });
 }
 
-const hm = (s) => (s >= 3600 ? `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min` : `${Math.round(s / 60)} min`);
+export const hm = (s) => { const m = Math.round(s / 60); return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`; };
 
 export function zusammenbau(res) {
   return [
@@ -109,7 +111,7 @@ export function zusammenbau(res) {
 export function reportText(res, probleme, rw) {
   const p = res.params, L = [];
   L.push(`Figurengenerator ${VERSION} – Prüfbericht`, `Erstellt: ${new Date().toISOString()}`, '');
-  L.push(`Projekt: ${titel(res)}`, `Maßstab ${p.massstab} mm, Stil ${STILE[p.stil]}, Dicke der Figuren ${fmt(res.T, 1)} mm, Charge ${res.charge}`, '');
+  L.push(`Projekt: ${titel(res)}`, `Maßstab ${p.massstab} mm, Dicke der Figuren ${fmt(res.T, 1)} mm, Charge ${res.charge}`, `Mindestmaße der Figuren: Linien und Farbflächen ${fmt(minBreite(mmJeEinheit(p.massstab)), 2)} mm breit, Farbflecken ${fmt(minFleck(mmJeEinheit(p.massstab)), 1)} mm² (Wissensspeicher 09; kleiner nur im Maßstab 28 mm)`, '');
   for (const g of res.figuren) {
     const m = g.meta;
     L.push(`${g.f.anzahl}× ${g.f.name}: ${fmt(m.hoehe, 1)} mm hoch (bis zum Scheitel ${fmt(m.scheitel, 1)} mm), ${fmt(m.breite, 1)} mm breit, Kontur ${fmt(m.kontur, 2)} mm`);

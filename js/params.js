@@ -1,11 +1,11 @@
 // params.js – Farben, Vorlagen, Standardwerte und Grenzen des Figurengenerators.
 // Ohne Geometriekern, damit Oberfläche, Rechenprozess und Tests dieselben Angaben nutzen.
-import { VOELKER, HALTUNGEN, RUESTUNGEN, RUECKEN } from './figur/figur.js';
+import { VOELKER, HALTUNGEN, RUESTUNGEN, RUECKEN, baueFigur } from './figur/figur.js';
 import { WAFFEN, NEBEN } from './figur/waffen.js';
 import { HAARE, BAERTE, GESICHTER, KOPFTEILE } from './figur/koepfe.js';
 import { EMBLEME } from './figur/embleme.js';
 
-export const VERSION = '1.0';
+export const VERSION = '2.0';
 
 /** Druckwerte (mm) – fest hinterlegt; nach dem ersten Probedruck hier anpassen. */
 export const DRUCK = {
@@ -25,13 +25,14 @@ export const PALETTE = [
   M('braun', 'Braun', '#AE835B'), M('terrakotta', 'Terrakotta', '#B15533'), M('rot', 'Rot', '#DE4343'), B('gelb', 'Sonnenblumen-Gelb', '#FEC600'),
   M('gruen', 'Grün', '#61C680'), M('dunkelgruen', 'Dunkelgrün', '#68724D'), B('bambusgruen', 'Bambusgrün', '#00AE42'), B('tuerkis', 'Türkis', '#00B1B7'),
   M('eisblau', 'Eisblau', '#A3D8E1'), M('marineblau', 'Marineblau', '#0078BF'), B('nachtblau', 'Nachtblau', '#0A2989'), B('magenta', 'Magenta', '#EC008C'),
+  B('rotbasic', 'Rot kräftig', '#C12E1F'), B('kobaltblau', 'Kobaltblau', '#0056B8'),
 ];
 export const farbeVon = (id) => PALETTE.find((f) => f.id === id) || (/^#[0-9a-f]{6}$/i.test(id) ? { id, label: 'Eigene Farbe', color: id.toUpperCase(), kind: 'PLA' } : PALETTE[0]);
 
 /** Farbrollen; jede bekommt eins der vier Filamente der Figur. */
 export const ROLLEN = {
-  linie: 'Kontur und Kern', haut: 'Haut', haar: 'Haare und Bart', stoff: 'Kleidung', akzent: 'Umhang, Besatz', hose: 'Hose', metall: 'Metall',
-  leder: 'Leder und Holz', hell: 'Augen, Zähne, Zeichen', sockel: 'Base', boden: 'Boden der Base', rand: 'Rand und Schrift',
+  linie: 'Kontur und Kern', haut: 'Haut', haar: 'Haare und Bart', stoff: 'Kleidung', akzent: 'Umhang, Besatz', hose: 'Hose und Ärmel', metall: 'Metall',
+  leder: 'Leder und Stiefel', holz: 'Holz und Griffe', hell: 'Augen, Zähne, Zeichen', sockel: 'Base', boden: 'Boden der Base', rand: 'Rand und Schrift',
 };
 /** Eigene Namen einzelner Rollen je Volk. */
 export const ROLLEN_VOLK = { skelett: { haut: 'Knochen' }, golem: { haut: 'Stein', haar: 'Moos', akzent: 'Runen' }, minotaurus: { haut: 'Fell', hell: 'Hörner, Schnauze' }, daemon: { hell: 'Hörner, Augen' }, echse: { akzent: 'Kamm, Besatz' } };
@@ -41,56 +42,55 @@ export const BOEDEN = { stein: 'Pflaster', wiese: 'Wiese', erde: 'Erde', holz: '
 export const BASEFORMEN = { rund: 'Rund', sechseck: 'Sechseck', eckig: 'Eckig' };
 export const BASEGROESSEN = [25, 32, 40, 50, 60, 80, 100];
 export const MASSSTAEBE = [28, 32, 40, 54, 75];
-export const STILE = { comic: 'Comic', pixel: 'Pixel' };
 
 /** mm je Zeichen-Einheit: Im Maßstab 32 mm steht ein Mensch rund 35 mm hoch (32 mm bis zu den Augen). */
 export const mmJeEinheit = (massstab) => (massstab * 1.09) / 100;
 
-const R0 = { linie: 1, haut: 2, haar: 1, stoff: 3, akzent: 3, hose: 4, metall: 4, leder: 1, hell: 4, sockel: 1, boden: 4, rand: 3 };
+const R0 = { linie: 1, haut: 2, haar: 1, stoff: 3, akzent: 3, hose: 1, metall: 4, leder: 3, holz: 1, hell: 4, sockel: 1, boden: 4, rand: 3 };
 const F = (fil, r = {}) => ({ fil, rollen: { ...R0, ...r } });
-/** Standardfarben je Volk: 1 Kontur, 2 Haut, 3 Hauptfarbe, 4 helle Farbe. */
+/** Standardfarben je Volk: 1 Kontur, 2 Haut, 3 Hauptfarbe, 4 Metall oder heller Ton. Gedeckte Töne, dazu eine kräftige Farbe. */
 export const VOLK_FARBEN = {
-  mensch: F(['schwarz', 'beige', 'marineblau', 'weiss']),
-  elf: F(['schwarz', 'beige', 'gruen', 'weiss'], { haar: 4, boden: 3 }),
-  zwerg: F(['schwarz', 'beige', 'rot', 'grau'], { haar: 3, hell: 2 }),
-  halbling: F(['schwarz', 'beige', 'gruen', 'braun'], { haar: 4, leder: 4, hell: 2, boden: 3, rand: 4 }),
-  ork: F(['schwarz', 'gruen', 'rot', 'weiss'], { akzent: 4, boden: 2 }),
-  goblin: F(['schwarz', 'gruen', 'braun', 'weiss'], { boden: 3, rand: 2 }),
-  skelett: F(['schwarz', 'weiss', 'rot', 'grau'], { hell: 2, boden: 4 }),
-  echse: F(['schwarz', 'eisblau', 'rot', 'weiss'], { boden: 2 }),
-  daemon: F(['schwarz', 'rot', 'grau', 'weiss'], { boden: 2, rand: 2 }),
-  troll: F(['schwarz', 'grau', 'braun', 'weiss'], { boden: 2 }),
-  minotaurus: F(['schwarz', 'braun', 'rot', 'beige'], { akzent: 4, boden: 4 }),
-  golem: F(['schwarz', 'grau', 'gruen', 'gelb'], { haar: 3, akzent: 4, boden: 3, rand: 4 }),
+  mensch: F(['schwarz', 'beige', 'rotbasic', 'grau'], { hell: 2 }),
+  elf: F(['schwarz', 'beige', 'dunkelgruen', 'weiss'], { haar: 4, akzent: 4, holz: 2, boden: 3 }),
+  zwerg: F(['schwarz', 'beige', 'terrakotta', 'grau'], { haar: 3 }),
+  halbling: F(['schwarz', 'beige', 'dunkelgruen', 'braun'], { haar: 4, leder: 4, holz: 4, hell: 2, boden: 3 }),
+  ork: F(['schwarz', 'dunkelgruen', 'terrakotta', 'beige'], { akzent: 4, holz: 3, boden: 3 }),
+  goblin: F(['schwarz', 'dunkelgruen', 'braun', 'grau'], { holz: 3, boden: 3 }),
+  skelett: F(['schwarz', 'beige', 'rotbasic', 'grau'], { hell: 2, leder: 4 }),
+  echse: F(['schwarz', 'tuerkis', 'terrakotta', 'beige'], { holz: 3 }),
+  daemon: F(['schwarz', 'rotbasic', 'grau', 'beige'], { boden: 3 }),
+  troll: F(['schwarz', 'grau', 'braun', 'beige'], { holz: 3 }),
+  minotaurus: F(['schwarz', 'braun', 'rotbasic', 'beige'], { akzent: 4 }),
+  golem: F(['schwarz', 'grau', 'dunkelgruen', 'gelb'], { haar: 3, akzent: 4, boden: 3 }),
 };
 
 const S0 = { volk: 'mensch', haltung: 'bereit', waffe: 'schwert', neben: 'keine', ruestung: 'waffenrock', kopf: 'ohne', haar: 'kurz', bart: 'kein', gesicht: 'grimmig', ruecken: 'nichts', emblem: 'kein', gespiegelt: false };
 const V = (id, label, sp, farben = null, base = {}) => ({ id, label, sp: { ...S0, ...sp }, farben: farben || VOLK_FARBEN[sp.volk || 'mensch'], base });
 /** Fertige Figuren zum Loslegen. Namen allgemein halten (keine Marken oder Figuren aus Spielen und Büchern). */
 export const VORLAGEN = [
-  V('ritter', 'Ritterin', { neben: 'wappenschild', emblem: 'stern', ruecken: 'umhang', haar: 'zopf', gesicht: 'ruhig' }, null, { boden: 'stein' }),
-  V('ork', 'Ork-Krieger', { volk: 'ork', waffe: 'axt', haar: 'irokese', ruestung: 'fell', neben: 'rundschild', emblem: 'totenkopf' }, null, { boden: 'wiese' }),
+  V('ritter', 'Ritterin', { neben: 'wappenschild', ruecken: 'umhang', haar: 'lang' }, null, { boden: 'stein' }),
+  V('ork', 'Ork-Krieger', { volk: 'ork', waffe: 'doppelaxt', haar: 'zopf', ruestung: 'fell' }, null, { boden: 'erde' }),
   V('elf', 'Elfen-Bogen', { volk: 'elf', haltung: 'angriff', waffe: 'bogen', haar: 'lang', ruestung: 'leder', ruecken: 'koecher', gesicht: 'ruhig' }, null, { boden: 'wiese' }),
   V('zwerg', 'Zwergen-Hammer', { volk: 'zwerg', waffe: 'hammer', bart: 'zoepfe', kopf: 'helm', ruestung: 'platte', haar: 'glatze' }, null, { boden: 'stein' }),
   V('goblin', 'Goblin', { volk: 'goblin', waffe: 'saebel', haar: 'glatze', ruestung: 'leder', gesicht: 'grinsend', haltung: 'angriff', neben: 'dolch' }, null, { boden: 'erde' }),
   V('skelett', 'Skelettkrieger', { volk: 'skelett', haar: 'glatze', ruestung: 'fell', neben: 'rundschild' }, null, { boden: 'stein' }),
-  V('magier', 'Magier', { waffe: 'stab', ruestung: 'robe', kopf: 'zauberhut', bart: 'lang', neben: 'buch', emblem: 'mond' }, F(['schwarz', 'beige', 'marineblau', 'weiss'], { haar: 4 }), { boden: 'stein' }),
-  V('daemon', 'Dämon', { volk: 'daemon', waffe: 'sense', haar: 'glatze', ruestung: 'fell', ruecken: 'haut', gesicht: 'grinsend' }, null, { boden: 'lava' }),
+  V('magier', 'Magier', { waffe: 'stab', ruestung: 'robe', kopf: 'zauberhut', bart: 'lang', neben: 'buch' }, F(['schwarz', 'beige', 'kobaltblau', 'grau'], { haar: 4, akzent: 4, hell: 2 }), { boden: 'stein' }),
+  V('daemon', 'Dämon', { volk: 'daemon', waffe: 'sense', haar: 'glatze', ruestung: 'fell', ruecken: 'haut', gesicht: 'wuetend' }, F(['schwarz', 'rotbasic', 'grau', 'beige'], { boden: 2 }), { boden: 'lava' }),
   V('troll', 'Troll', { volk: 'troll', waffe: 'keule', haar: 'irokese', ruestung: 'fell' }, null, { boden: 'stein' }),
   V('halbling', 'Halbling', { volk: 'halbling', waffe: 'dolch', haar: 'wild', ruestung: 'wams', gesicht: 'grinsend', neben: 'laterne' }, null, { boden: 'wiese' }),
-  V('templer', 'Schwertwache', { haltung: 'wache', waffe: 'grossschwert', ruestung: 'platte', kopf: 'topfhelm' }, F(['schwarz', 'beige', 'rot', 'grau']), { boden: 'stein' }),
-  V('echse', 'Echsenjäger', { volk: 'echse', waffe: 'speer', haar: 'glatze', ruestung: 'fell' }, null, { boden: 'wasser' }),
-  V('barbarin', 'Barbarin', { waffe: 'doppelaxt', ruestung: 'fell', haar: 'wild', haltung: 'angriff', gesicht: 'wuetend' }, F(['schwarz', 'beige', 'terrakotta', 'grau'], { haar: 3, akzent: 4, hell: 2 }), { boden: 'erde' }),
-  V('totenmagier', 'Totenmagier', { volk: 'skelett', waffe: 'sense', haar: 'glatze', ruestung: 'robe', kopf: 'kapuze', neben: 'kugel' }, F(['schwarz', 'weiss', 'dunkelgruen', 'bambusgruen'], { akzent: 4, hell: 2, boden: 3, rand: 4 }), { boden: 'erde' }),
-  V('banner', 'Bannerträger', { waffe: 'banner', kopf: 'hoernerhelm', emblem: 'sonne', bart: 'lang', haar: 'glatze' }, F(['schwarz', 'beige', 'rot', 'gelb'], { haar: 1 }), { boden: 'wiese' }),
-  V('minotaurus', 'Minotaurus', { volk: 'minotaurus', waffe: 'doppelaxt', ruestung: 'fell', haar: 'glatze' }, null, { boden: 'stein' }),
-  V('armbrust', 'Kopfgeldjäger', { waffe: 'armbrust', ruestung: 'leder', kopf: 'federhut', bart: 'schnurr', haltung: 'angriff' }, F(['schwarz', 'beige', 'braun', 'rot'], { akzent: 4, hell: 2, metall: 4, leder: 1, boden: 3, rand: 4 }), { boden: 'holz' }),
+  V('templer', 'Schwertwache', { haltung: 'wache', waffe: 'grossschwert', ruestung: 'platte', kopf: 'topfhelm' }, null, { boden: 'stein' }),
+  V('echse', 'Echsenjäger', { volk: 'echse', waffe: 'speer', haar: 'glatze', ruestung: 'fell' }, F(['schwarz', 'tuerkis', 'terrakotta', 'beige'], { holz: 3, boden: 2 }), { boden: 'wasser' }),
+  V('barbar', 'Barbar', { waffe: 'doppelaxt', ruestung: 'fell', haar: 'wild', bart: 'kurz', haltung: 'angriff', gesicht: 'wuetend' }, F(['schwarz', 'beige', 'terrakotta', 'grau'], { haar: 3, akzent: 4, holz: 3, boden: 3 }), { boden: 'erde' }),
+  V('totenmagier', 'Totenmagier', { volk: 'skelett', waffe: 'sense', haar: 'glatze', ruestung: 'robe', kopf: 'kapuze', neben: 'kugel' }, F(['schwarz', 'beige', 'dunkelgruen', 'tuerkis'], { akzent: 4, metall: 2, hell: 2, boden: 3 }), { boden: 'wiese' }),
+  V('banner', 'Bannerträger', { waffe: 'banner', kopf: 'hoernerhelm', emblem: 'krone', haar: 'glatze' }, null, { boden: 'stein' }),
+  V('minotaurus', 'Minotaurus', { volk: 'minotaurus', haltung: 'angriff', waffe: 'doppelaxt', ruestung: 'fell', haar: 'glatze' }, null, { boden: 'stein' }),
+  V('armbrust', 'Kopfgeldjäger', { waffe: 'armbrust', ruestung: 'leder', kopf: 'federhut', bart: 'schnurr', haltung: 'angriff' }, F(['schwarz', 'beige', 'braun', 'rotbasic'], { akzent: 4, metall: 4, leder: 3, stoff: 1, hell: 2, boden: 3 }), { boden: 'holz' }),
   V('golem', 'Steingolem', { volk: 'golem', waffe: 'keine', haar: 'glatze' }, null, { boden: 'wiese' }),
 ];
 
-const B0 = { form: 'rund', groesse: 0, boden: 'stein', rand: true, text: '' };
+const B0 = { form: 'rund', groesse: 0, boden: 'stein', rand: false, text: '' };
 export const DEFAULTS = {
-  massstab: 32, stil: 'comic', hersteller: '3D-Druckservice Rostock', charge: '', nummern: false,
+  massstab: 32, hersteller: '3D-Druckservice Rostock', charge: '', nummern: false,
   figuren: [{ name: 'Ritterin', anzahl: 1, sp: VORLAGEN[0].sp, farben: VORLAGEN[0].farben, base: { ...B0, ...VORLAGEN[0].base } }],
 };
 
@@ -116,7 +116,7 @@ export function normFigur(f0) {
   const b = { ...B0, ...(f.base || {}) };
   return {
     name: text(f.name || VOELKER[sp.volk].label, 40), anzahl: Math.max(1, Math.min(60, Math.round(+f.anzahl) || 1)), sp, farben: { fil, rollen },
-    base: { form: wahl(b.form, BASEFORMEN, 'rund'), groesse: BASEGROESSEN.includes(+b.groesse) ? +b.groesse : 0, boden: wahl(b.boden, BOEDEN, 'stein'), rand: b.rand !== false, text: text(b.text, 24) },
+    base: { form: wahl(b.form, BASEFORMEN, 'rund'), groesse: BASEGROESSEN.includes(+b.groesse) ? +b.groesse : 0, boden: wahl(b.boden, BOEDEN, 'stein'), rand: !!b.rand, text: text(b.text, 24) },
   };
 }
 
@@ -124,7 +124,7 @@ export function normalize(p0) {
   const p = p0 || {};
   const figuren = (Array.isArray(p.figuren) && p.figuren.length ? p.figuren : DEFAULTS.figuren).slice(0, 40).map(normFigur);
   return {
-    massstab: MASSSTAEBE.includes(+p.massstab) ? +p.massstab : DEFAULTS.massstab, stil: wahl(p.stil, STILE, 'comic'), nummern: !!p.nummern,
+    massstab: MASSSTAEBE.includes(+p.massstab) ? +p.massstab : DEFAULTS.massstab, nummern: !!p.nummern,
     hersteller: text(p.hersteller ?? DEFAULTS.hersteller, 40), charge: text(p.charge, 24), figuren,
   };
 }
@@ -132,15 +132,26 @@ export function normalize(p0) {
 /** Dicke der Figuren (mm, für das ganze Projekt gleich): wächst mit der größten Figur. */
 export function dicke(p) {
   const k = mmJeEinheit(p.massstab);
-  const h = Math.max(...p.figuren.map((f) => { const K = VOELKER[f.sp.volk]; return (K.kY + 18 * K.kS) * k; }));
+  const h = Math.max(...p.figuren.map((f) => VOELKER[f.sp.volk].h * k));
   return h <= 60 ? 3 : h <= 85 ? 4 : 5;
 }
 
-/** Größe der Base (mm): gewählt oder die übliche Größe des Volks, passend zum Maßstab. */
-export function baseGroesse(f, massstab) {
+/** Längster Steg (mm), der bei dieser Base noch genug Wand übrig lässt. T: Dicke der Figur. */
+export function maxSteg(form, D, T) {
+  const r = D / 2 - 1.2, b = T / 2 + DRUCK.spiel;
+  if (form === 'eckig') return 2 * (r - 2.2);
+  if (form === 'sechseck') return 2 * (r / 0.93 - b / Math.sqrt(3) - 2.6);
+  return 2 * (Math.sqrt(Math.max(0, r * r - b * b)) - 2.2);
+}
+/** So weit dürfen die Füße über den Steg hinausragen, ohne dass es auffällt. */
+export const FUSS_FREI = 2;
+/** Größe der Base (mm): gewählt oder die übliche Größe des Volks im Maßstab – bei breitem Stand die nächstgrößere. */
+export function baseGroesse(f, massstab, T = 3) {
   if (f.base.groesse) return f.base.groesse;
-  const soll = (VOELKER[f.sp.volk].base * massstab) / 32;
-  return BASEGROESSEN.reduce((a, b) => (Math.abs(b - soll) < Math.abs(a - soll) ? b : a));
+  const soll = (VOELKER[f.sp.volk].base * massstab) / 32, breit = 2 * baueFigur(f.sp).fuss[1] * mmJeEinheit(massstab);
+  let i = BASEGROESSEN.reduce((a, b, n) => (Math.abs(b - soll) < Math.abs(BASEGROESSEN[a] - soll) ? n : a), 0);
+  while (i < BASEGROESSEN.length - 1 && breit > maxSteg(f.base.form, BASEGROESSEN[i], T) + FUSS_FREI) i++;
+  return BASEGROESSEN[i];
 }
 
 const zufall = (a) => a[Math.floor(Math.random() * a.length)];

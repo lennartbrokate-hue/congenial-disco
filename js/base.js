@@ -8,6 +8,9 @@ import * as G from './lib/geo.js';
 import { textStraight, textArc } from './lib/text.js';
 import { DRUCK } from './params.js';
 
+// Mindestmaße wie bei den Figuren (umriss.js): Farbflächen ab 1,0 mm Breite und 3 mm², Fugen, Halme und Risse zwei volle Bahnen breit
+const MIN = 1, FLECK = 3, FUGE = 1.05;
+
 /** Zufallszahlen aus einer Startzahl (immer gleiches Muster je Figur). */
 export function rng(a) {
   a = (a * 2654435761) >>> 0;
@@ -63,59 +66,47 @@ function boden(art, feld, R, frei, zuf) {
   const s = Math.max(1, Math.min(1.7, R / 15));
   const linien = (cs) => G.diff2(feld, G.poly2(cs, 'NonZero'));
   if (art === 'glatt') return feld;
-  if (art === 'stein') return G.inter2(pflaster(R, 5.2 * s, 0.75, zuf), feld);
-  if (art === 'lava') return G.diff2(feld, G.offset2(pflaster(R, 7 * s, 1.3 * s, zuf), 0.01));
+  if (art === 'stein') return G.inter2(pflaster(R, 6.6 * s, FUGE, zuf), feld);
+  if (art === 'lava') return G.diff2(feld, G.offset2(pflaster(R, 7.4 * s, 1.35 * s, zuf), 0.01));
   if (art === 'holz') {
-    const b = 4.2 * s, cs = [], n = Math.ceil(R / b) + 1;
+    const b = 5 * s, cs = [], n = Math.ceil(R / b) + 1;
     for (let i = -n; i <= n; i++) {
       const y = i * b + b * 0.5;
-      cs.push(...strich([[-R - 2, y], [R + 2, y]], 0.75));
-      for (let x = -R + zuf() * 14 * s; x < R; x += (11 + zuf() * 8) * s) {
-        cs.push(...strich([[x, y], [x, y + b]], 0.75));
-        cs.push(...strich([[x + 1.7 * s, y + b / 2], [x + 1.75 * s, y + b / 2]], 0.9));
-      }
+      cs.push(...strich([[-R - 2, y], [R + 2, y]], FUGE));
+      for (let x = -R + zuf() * 14 * s; x < R; x += (13 + zuf() * 9) * s) cs.push(...strich([[x, y], [x, y + b]], FUGE));
     }
     return linien(cs);
   }
   if (art === 'wasser') {
-    const cs = [], h = 3.6 * s, w = 6.4 * s, n = Math.ceil(R / h) + 1;
+    const cs = [], h = 4.4 * s, w = 8.4 * s, n = Math.ceil(R / h) + 1;
     for (let j = -n; j <= n; j++) {
       let x = -R - w + (j & 1 ? w / 2 : 0);
       while (x < R + w) {
-        const l = w * (0.62 + zuf() * 0.3), pts = [];
-        for (let t = 0; t <= 8; t++) pts.push([x + (l * t) / 8, j * h + Math.sin((t / 8) * Math.PI) * 1.15 * s]);
-        cs.push(...strich(pts, 0.75));
-        x += w * 1.12;
+        const l = w * (0.6 + zuf() * 0.24), pts = [];
+        for (let t = 0; t <= 8; t++) pts.push([x + (l * t) / 8, j * h + Math.sin((t / 8) * Math.PI) * 1.4 * s]);
+        cs.push(...strich(pts, FUGE));
+        x += w * 1.14;
       }
     }
     return linien(cs);
   }
   // Wiese und Erde: einzelne Zeichen locker verteilt
   const cs = [], orte = [];
-  const platz = (x, y, r) => Math.hypot(x, y) < R - r - 0.4 && orte.every((o) => Math.hypot(o[0] - x, o[1] - y) > r + o[2]) && G.inter2(G.circle2(r * 0.8, 12, x, y), frei).isEmpty();
-  for (let v = 0; v < 260 && orte.length < 34 * s; v++) {
-    const a = zuf() * 2 * Math.PI, d = Math.sqrt(zuf()) * R, x = d * Math.cos(a), y = d * Math.sin(a), r = 2.1 * s;
+  const platz = (x, y, r) => Math.hypot(x, y) < R - r - 0.6 && orte.every((o) => Math.hypot(o[0] - x, o[1] - y) > r + o[2]) && G.inter2(G.circle2(r * 0.8, 12, x, y), frei).isEmpty();
+  for (let v = 0; v < 500 && orte.length < 26 * s; v++) {
+    const a = zuf() * 2 * Math.PI, d = Math.sqrt(zuf()) * R, x = d * Math.cos(a), y = d * Math.sin(a), r = (art === 'wiese' ? 1.75 : 2.1) * s;
     if (!platz(x, y, r)) continue;
     orte.push([x, y, r]);
-    if (art === 'wiese') {
-      const h = (1.7 + zuf() * 0.7) * s, k = (zuf() - 0.5) * 0.5;
-      cs.push(...strich([[x - 1.25 * s, y + h * 0.62], [x - 0.35 * s, y - h * 0.5]], 0.72), ...strich([[x + k, y + h], [x, y - h * 0.5]], 0.72), ...strich([[x + 1.25 * s, y + h * 0.62], [x + 0.35 * s, y - h * 0.5]], 0.72));
-    } else {
+    if (art === 'wiese') { // Büschel aus zwei Halmen
+      const h = (2.4 + zuf() * 0.8) * s, k = zuf() < 0.5 ? -1 : 1;
+      cs.push(...strich([[x - 1.5 * s * k, y + h * 0.62], [x - 0.2 * s * k, y - h * 0.5]], FUGE), ...strich([[x + 1 * s * k, y + h], [x + 0.2 * s * k, y - h * 0.5]], FUGE));
+    } else { // Risse
       const pts = [[x, y]]; let w = zuf() * 6.28;
-      for (let i = 0; i < 3; i++) { w += (zuf() - 0.5) * 1.7; const q = pts[pts.length - 1]; pts.push([q[0] + Math.cos(w) * 1.6 * s, q[1] + Math.sin(w) * 1.6 * s]); }
-      cs.push(...strich(pts, 0.75));
-      if (zuf() < 0.5) cs.push(...strich([pts[1], [pts[1][0] + Math.cos(w + 1.5) * 1.5 * s, pts[1][1] + Math.sin(w + 1.5) * 1.5 * s]], 0.75));
+      for (let i = 0; i < 3; i++) { w += (zuf() - 0.5) * 1.7; const q = pts[pts.length - 1]; pts.push([q[0] + Math.cos(w) * 2 * s, q[1] + Math.sin(w) * 2 * s]); }
+      cs.push(...strich(pts, FUGE));
     }
   }
   return cs.length ? linien(cs) : feld;
-}
-
-/** Längster Steg, der bei dieser Base noch genug Wand übrig lässt. */
-export function maxSteg(form, D, T) {
-  const r = D / 2 - 1.2, b = T / 2 + DRUCK.spiel;
-  if (form === 'eckig') return 2 * (r - 2.2);
-  if (form === 'sechseck') return 2 * (r / 0.93 - b / Math.sqrt(3) - 2.6);
-  return 2 * (Math.sqrt(Math.max(0, r * r - b * b)) - 2.2);
 }
 
 /**
@@ -145,15 +136,18 @@ export function baueBase(o) {
   const txt = (o.text || '').trim();
   if (txt) {
     const platzR = form === 'rund' ? Rt : Rt * 0.97;
-    for (let cap = D >= 60 ? 4.4 : D >= 40 ? 3.4 : 2.9; cap >= 2.15; cap -= 0.15) {
+    // Erst mit weitem Abstand zwischen den Buchstaben versuchen (0,8 mm Lücke), für längere Namen enger setzen.
+    // Ab 4,6 mm Höhe sind die Striche 1,0 mm breit; unter 3,4 mm würden sie schmaler als 0,8 mm.
+    const satz = [], gross = D >= 60 ? 6 : D >= 40 ? 5.2 : D >= 32 ? 4.6 : 3.8; for (const luft of [0.62, 0.42, 0.22]) for (let cap = gross; cap >= 3.39; cap -= 0.2) satz.push([cap, luft]);
+    for (const [cap, luft] of satz) {
       const rm = platzR - (o.rand ? 1.9 : 0.9) - cap / 2;
-      const t = form === 'rund' ? textArc(txt, 'fira-xb', cap, rm, -90, true, 0.12) : textStraight(txt, 'fira-xb', cap, 0, -rm, 0.12);
+      const t = form === 'rund' ? textArc(txt, 'fira-xb', cap, rm, -90, true, luft) : textStraight(txt, 'fira-xb', cap, 0, -rm, luft);
       // rund: nur so weit herum, dass die Buchstaben vor dem Fels bleiben
       const ri = rm - cap / 2, w = Math.acos(Math.min(1, (B / 2 + 2.1) / ri)) * (180 / Math.PI);
       const passt = form === 'rund' ? t.angle / 2 < w : ri > B / 2 + 2.1 && t.width < (form === 'sechseck' ? Rt * 1.05 : Rt * 1.75);
       if (!passt) continue;
       if (t.missing && t.missing.length) hinweise.push(`Diese Zeichen gibt es in der Schrift nicht: ${t.missing.join(' ')}`);
-      schrift = G.opened(t.cs, 0.4, 10);
+      schrift = G.opened(G.offset2(t.cs, cap < 5 ? 0.08 : 0.04, 'Round', 10), 0.5, 10);
       if (form === 'rund') {
         const w = ((t.angle / 2 + 7) * Math.PI) / 180, p = [[0, 0]];
         for (let i = 0; i <= 40; i++) { const a = -Math.PI / 2 - w + (2 * w * i) / 40; p.push([(R + 2) * Math.cos(a), (R + 2) * Math.sin(a)]); }
@@ -164,12 +158,12 @@ export function baueBase(o) {
     if (!schrift) hinweise.push(`„${txt}“ ist für eine ${D}-mm-Base zu lang und entfällt – kürzer schreiben oder eine größere Base wählen.`);
   }
   // Farbflächen der Oberseite
-  const innen = G.offset2(oben, o.rand ? -1.3 : -0.7, 'Round', 48);
-  let feld = o.rand ? G.offset2(innen, -0.7, 'Round', 48) : innen;
+  const innen = G.offset2(oben, o.rand ? -1.4 : -FUGE, 'Round', 48);
+  let feld = o.rand ? G.offset2(innen, -FUGE, 'Round', 48) : innen;
   if (schrift) feld = G.diff2(feld, band);
-  const frei = G.union2([G.offset2(felsU, 0.6, 'Round', 12), band]);
+  const frei = G.union2([G.offset2(felsU, FUGE, 'Round', 12), band]);
   let muster = boden(o.boden, feld, Rt, frei, zuf);
-  muster = G.clean2(G.opened(muster, 0.5, 8), 0.6);
+  muster = G.clean2(G.opened(muster, MIN, 10), FLECK);
   const bodenK = G.diff3(G.slab(muster, zE, H), schlitz);
   // Randring bis an die schräge Außenkante; aus dem Körper wird derselbe Bereich großzügig weggeschnitten (keine Haut stehen lassen)
   const ringF = G.diff2(G.offset2(oben, 6), innen);
@@ -182,15 +176,15 @@ export function baueBase(o) {
   if (u.hersteller || u.charge) {
     const teile = [], rU = form === 'rund' ? R : R * 0.94;
     let innenR = rU - 1;
-    if (u.hersteller) for (let cap = D >= 50 ? 3.2 : 2.5; cap >= 1.9; cap -= 0.1) {
-      const rm = rU - 1.1 - cap / 2, t = textArc(u.hersteller, 'fira-xb', cap, rm, 90, false, 0.16);
+    if (u.hersteller) for (let cap = D >= 50 ? 4 : 3.4; cap >= 2.4; cap -= 0.1) {
+      const rm = rU - 1.1 - cap / 2, t = textArc(u.hersteller, 'fira-xb', cap, rm, 90, false, 0.2);
       if (t.angle > 330) continue;
       teile.push(t.cs); innenR = rm - cap / 2 - 0.8; break;
     }
     if (u.charge) {
       const zeilen = u.charge.length > 9 ? u.charge.split('-') : [u.charge];
-      for (let cap = 3; cap >= 1.9; cap -= 0.1) {
-        const ts = zeilen.map((z, i) => textStraight(z, 'fira-xb', cap, 0, ((zeilen.length - 1) / 2 - i) * (cap + 1.2), 0.16));
+      for (let cap = 3.6; cap >= 2.4; cap -= 0.1) {
+        const ts = zeilen.map((z, i) => textStraight(z, 'fira-xb', cap, 0, ((zeilen.length - 1) / 2 - i) * (cap + 1.2), 0.2));
         if (ts.some((t, i) => Math.hypot(t.width / 2, Math.abs((zeilen.length - 1) / 2 - i) * (cap + 1.2) + cap / 2) > innenR)) continue;
         teile.push(...ts.map((t) => t.cs)); break;
       }

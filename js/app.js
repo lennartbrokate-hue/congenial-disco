@@ -2,12 +2,13 @@
 import { Buehne } from './preview.js';
 import { male, maleBoden, anzeige } from './maler.js';
 import { baueFigur, passend, VOELKER, HALTUNGEN, RUESTUNGEN, RUECKEN } from './figur/figur.js';
-import { WAFFEN, NEBEN, schildForm } from './figur/waffen.js';
+import { WAFFEN, NEBEN } from './figur/waffen.js';
+import { schildTeil } from './figur/beiwerk.js';
 import { EMBLEME } from './figur/embleme.js';
 import { HAARE, BAERTE, GESICHTER, KOPFTEILE, kopfTeile } from './figur/koepfe.js';
 import { kasten4, spiegel } from './figur/formen.js';
 import {
-  VERSION, PALETTE, ROLLEN, ROLLEN_VOLK, BASEROLLEN, BOEDEN, BASEFORMEN, BASEGROESSEN, MASSSTAEBE, STILE, VOLK_FARBEN, VORLAGEN,
+  VERSION, PALETTE, ROLLEN, ROLLEN_VOLK, BASEROLLEN, BOEDEN, BASEFORMEN, BASEGROESSEN, MASSSTAEBE, VOLK_FARBEN, VORLAGEN,
   farbeVon, ausVorlage, normalize, normFigur, wuerfeln, baseGroesse, mmJeEinheit, fmt, safeName, standardCharge,
 } from './params.js';
 
@@ -20,8 +21,9 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 
 /** Was bei einem Volk nichts bewirkt, wird nicht angeboten ('*' = die ganze Gruppe). */
 const NICHT = {
-  ork: { gesicht: ['ruhig', 'grinsend'], bart: ['schnurr'] }, troll: { gesicht: ['grinsend'], bart: ['schnurr'] }, echse: { haar: '*', bart: '*', gesicht: ['klappe', 'narbe'] },
-  minotaurus: { haar: '*', gesicht: ['klappe', 'narbe', 'grinsend'], bart: ['schnurr'] },
+  ork: { gesicht: ['ruhig', 'grinsend'], bart: ['schnurr', 'zoepfe'] }, goblin: { gesicht: ['ruhig', 'wuetend', 'narbe'], bart: ['schnurr'] }, skelett: { gesicht: ['grinsend'], bart: ['schnurr'] },
+  echse: { haar: '*', bart: '*', gesicht: ['wuetend', 'klappe', 'narbe'] }, troll: { gesicht: ['ruhig', 'grinsend', 'wuetend'], bart: ['schnurr', 'zoepfe'] },
+  minotaurus: { haar: '*', gesicht: ['wuetend', 'klappe', 'narbe', 'grinsend'], bart: ['schnurr', 'zoepfe'] },
   golem: { haar: '*', bart: '*', ruestung: '*', gesicht: ['wuetend', 'klappe', 'narbe', 'grinsend'], kopf: ['kapuze', 'zauberhut', 'federhut'] },
 };
 const geht = (gruppe, id, volk) => { const n = (NICHT[volk] || {})[gruppe]; return !n || (n !== '*' && !n.includes(id)); };
@@ -76,7 +78,6 @@ function baueKacheln() {
   for (const [g, o] of Object.entries(GRUPPEN)) $(g).innerHTML = Object.keys(o).map((k) => kachel(k, name(o, k), (g === 'waffe' || g === 'neben') && k === 'keine' || (g === 'emblem' && k === 'kein') ? 'leer' : '')).join('');
   $('vorlagen').innerHTML = VORLAGEN.map((v) => kachel(v.id, v.label)).join('');
   $('boden').innerHTML = Object.keys(BOEDEN).map((k) => kachel(k, BOEDEN[k])).join('');
-  $('stil').innerHTML = Object.keys(STILE).map((k) => kachel(k, STILE[k])).join('');
   const seg = (id, liste) => { $(id).innerHTML = liste.map(([v, t]) => `<button data-v="${v}" aria-pressed="false">${t}</button>`).join(''); };
   seg('massstab', MASSSTAEBE.map((m) => [m, `${m} mm`]));
   seg('form', Object.entries(BASEFORMEN));
@@ -84,46 +85,27 @@ function baueKacheln() {
 }
 
 const rahmen = (teile, rand = 3) => { const b = teile.map((t) => kasten4(t.f)).reduce((a, q) => [Math.min(a[0], q[0]), Math.min(a[1], q[1]), Math.max(a[2], q[2]), Math.max(a[3], q[3])]); return [b[0] - rand, b[1] - rand, b[2] + rand, b[3] + rand]; };
-const kopfbild = (cv, sp, farben, oben = 26, breit = 27) => male(cv, kopfTeile(sp), farben, [-breit, -26, breit, oben]);
+const kopfbild = (cv, sp, farben, feld) => { const t = kopfTeile(sp); return male(cv, t, farben, feld || rahmen(t)); };
 
 function maleKachel(g, id, cv) {
   const q = f(), sp = q.sp, fa = q.farben;
-  if (g === 'volk') { const n = normFigur({ sp: { ...sp, volk: id, kopf: 'ohne', haar: id === sp.volk ? sp.haar : VORLAGEN.find((v) => v.sp.volk === id)?.sp.haar || 'kurz', bart: id === 'zwerg' ? 'lang' : 'kein', gesicht: 'grimmig' } }); return kopfbild(cv, n.sp, id === sp.volk ? fa : VOLK_FARBEN[id], 34, 34); }
-  if (g === 'gesicht') return kopfbild(cv, { ...sp, gesicht: id, kopf: 'ohne', bart: 'kein' }, fa, 22, 24);
-  if (g === 'kopf') return kopfbild(cv, { ...sp, kopf: id }, fa, 48, 36);
-  if (g === 'haar') return kopfbild(cv, { ...sp, haar: id, kopf: 'ohne' }, fa, 34, 28);
-  if (g === 'bart') return male(cv, kopfTeile({ ...sp, bart: id }), fa, [-27, -46, 27, 22]);
+  if (g === 'volk') { const n = normFigur({ sp: { ...sp, volk: id, kopf: 'ohne', haar: id === sp.volk ? sp.haar : VORLAGEN.find((v) => v.sp.volk === id)?.sp.haar || 'kurz', bart: id === 'zwerg' ? 'kurz' : 'kein', gesicht: 'grimmig' } }); return kopfbild(cv, n.sp, id === sp.volk ? fa : VOLK_FARBEN[id]); }
+  if (g === 'gesicht') return kopfbild(cv, { ...sp, gesicht: id, kopf: 'ohne', haar: 'glatze', bart: 'kein' }, fa, [-15, -17, 15, 18]);
+  if (g === 'kopf') return kopfbild(cv, { ...sp, kopf: id }, fa, [-26, -21, 30, 45]);
+  if (g === 'haar') return kopfbild(cv, { ...sp, haar: id, kopf: 'ohne' }, fa, [-22, -17, 42, 30]);
+  if (g === 'bart') return kopfbild(cv, { ...sp, bart: id, kopf: 'ohne' }, fa, [-20, -38, 20, 20]);
   if (g === 'haltung') { const t = baueFigur({ ...sp, haltung: id }).teile; return male(cv, t, fa, rahmen(t)); }
   if (g === 'ruestung') { const t = baueFigur({ ...sp, ruestung: id, waffe: 'keine', neben: 'keine', ruecken: 'nichts', haltung: 'bereit' }).teile; return male(cv, t, fa, rahmen(t)); }
   if (g === 'ruecken') { const t = baueFigur({ ...sp, ruecken: id, waffe: 'keine', neben: 'keine', haltung: 'bereit' }).teile; return male(cv, t, fa, rahmen(t), true); }
-  if (g === 'waffe' && id !== 'keine') { const t = WAFFEN[id].teile(26, sp); return male(cv, t.map((x, i) => ({ ...x, z: i })), fa, rahmen(t)); }
+  if (g === 'waffe' && id !== 'keine') { const t = WAFFEN[id].teile(undefined, sp); return male(cv, t.map((x, i) => ({ ...x, z: i })), fa, rahmen(t)); }
   if (g === 'neben' && id !== 'keine') {
     const n = NEBEN[id];
-    if (n.schild) { const s = schildForm(id); return male(cv, [{ f: s.f, r: 'metall', b: [{ f: s.feld, r: 'stoff', l: 0.8 }] }], fa, rahmen([{ f: s.f }])); }
-    const t = n.waffe ? WAFFEN[n.waffe].teile(0, sp).map((x) => ({ ...x, f: spiegel(x.f), b: (x.b || []).map((d) => ({ ...d, f: spiegel(d.f) })) })) : n.teile(sp);
+    if (n.schild) { const t = [schildTeil({ ...sp, neben: id })]; return male(cv, t, fa, rahmen(t)); }
+    const t = n.waffe ? WAFFEN[n.waffe].teile(undefined, sp).map((x) => ({ ...x, f: spiegel(x.f), b: (x.b || []).map((d) => ({ ...d, f: spiegel(d.f) })) })) : n.teile(sp);
     return male(cv, t.map((x, i) => ({ ...x, z: i })), fa, rahmen(t));
   }
-  if (g === 'emblem' && id !== 'kein') return male(cv, [{ f: EMBLEME[id].f, r: 'stoff', l: 0.7 }], fa, [-14, -14, 14, 14]);
+  if (g === 'emblem' && id !== 'kein') return male(cv, [{ f: EMBLEME[id].f, r: 'stoff', l: 0 }], fa, [-14, -14, 14, 14]);
   return null;
-}
-/** Kachelbild für den Pixel-Stil: groß zeichnen und je Pixelfeld die häufigste Filamentfarbe nehmen. */
-function malePixel(cv, teile, fa, feld) {
-  const W = cv.clientWidth || 180, H = cv.clientHeight || 120, n = 6, w = 52, h = Math.round((w * H) / W), k = document.createElement('canvas'), dpr = Math.min(2, window.devicePixelRatio || 1);
-  male(k, teile, fa, feld, false, { w: (w * n) / dpr, h: (h * n) / dpr });
-  const d = k.getContext('2d').getImageData(0, 0, k.width, k.height).data, pal = fa.fil.map((id) => { const x = anzeige(farbeVon(id).color); return [1, 3, 5].map((i) => parseInt(x.slice(i, i + 2), 16)); });
-  cv.width = w * 8; cv.height = h * 8;
-  const c = cv.getContext('2d');
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-    const z = [0, 0, 0, 0]; let leer = 0;
-    for (let v = 0; v < n; v++) for (let u = 0; u < n; u++) {
-      const o = ((j * n + v) * k.width + i * n + u) * 4;
-      if (d[o + 3] < 128) { leer++; continue; }
-      let q = 0, m = Infinity; pal.forEach((p, t) => { const e = (p[0] - d[o]) ** 2 + (p[1] - d[o + 1]) ** 2 + (p[2] - d[o + 2]) ** 2; if (e < m) { m = e; q = t; } });
-      z[q] += q === 0 ? 1.15 : 1;
-    }
-    if (leer > (n * n) / 2) continue;
-    c.fillStyle = `rgb(${pal[z.indexOf(Math.max(...z))].join(',')})`; c.fillRect(i * 8, j * 8, 8, 8);
-  }
 }
 
 /** Bilder der offenen Schritte neu zeichnen (die anderen erst beim Öffnen). */
@@ -131,9 +113,7 @@ function maleKacheln() {
   const q = f();
   for (const g of Object.keys(GRUPPEN)) if ($('st' + SCHRITT[g]).open) for (const b of $(g).children) if (!b.hidden) maleKachel(g, b.dataset.v, b.firstElementChild);
   if ($('st5').open) {
-    for (const b of $('boden').children) maleBoden(b.firstElementChild, b.dataset.v, q.farben);
-    const t = baueFigur(q.sp).teile, r = rahmen(t);
-    for (const b of $('stil').children) (b.dataset.v === 'pixel' ? malePixel : male)(b.firstElementChild, t, q.farben, r);
+    for (const b of $('boden').children) maleBoden(b.firstElementChild, b.dataset.v, q.farben, q.base.rand);
   }
   if ($('st6').open) for (const z of $('truppliste').children) { const v = S.p.figuren[+z.dataset.i], t = baueFigur(v.sp).teile; male(z.querySelector('canvas'), t, v.farben, rahmen(t)); }
 }
@@ -152,7 +132,7 @@ const druecke = (id, wert) => { for (const b of $(id).querySelectorAll('button[d
 /** Rollen, die an der Figur wirklich vorkommen. */
 function rollenDa(q) {
   const da = new Set(['linie', ...BASEROLLEN]);
-  for (const t of baueFigur(q.sp).teile) { da.add(t.r); if (t.rb) da.add(t.rb); for (const d of [...(t.v || []), ...(t.h || []), ...(t.b || [])]) da.add(d.r); }
+  for (const t of baueFigur(q.sp).teile) { da.add(t.r); if (t.rb) da.add(t.rb); for (const d of [...(t.v || []), ...(t.h || []), ...(t.b || [])]) da.add(d.r === 'zeichen' ? 'hell' : d.r); }
   return Object.keys(ROLLEN).filter((r) => da.has(r) && (r !== 'rand' || q.base.rand || q.base.text || S.p.nummern));
 }
 
@@ -186,20 +166,20 @@ function zeigeAlles(opt = {}) {
   }
   for (const el of document.querySelectorAll('[data-nur]')) el.hidden = (NICHT[sp.volk] || {})[el.dataset.nur] === '*';
   $('btnSpiegel').setAttribute('aria-pressed', sp.gespiegelt);
-  druecke('boden', q.base.boden); druecke('form', q.base.form); druecke('groesse', q.base.groesse); druecke('massstab', S.p.massstab); druecke('stil', S.p.stil);
+  druecke('boden', q.base.boden); druecke('form', q.base.form); druecke('groesse', q.base.groesse); druecke('massstab', S.p.massstab);
   for (const [id, v] of [['text', q.base.text], ['hersteller', S.p.hersteller], ['charge', S.p.charge]]) if (document.activeElement !== $(id)) $(id).value = v;
   $('charge').placeholder = standardCharge();
   $('rand').checked = q.base.rand; $('nummern').checked = S.p.nummern;
   $('passHinweis').textContent = passend(sp).hinweise.join(' ');
   const k = mmJeEinheit(S.p.massstab), K = VOELKER[sp.volk];
-  $('groesseHinweis').textContent = `${K.label} im Maßstab ${S.p.massstab} mm: rund ${fmt((K.kY + 18 * K.kS) * k)} mm bis zum Scheitel, passende Base ${baseGroesse({ ...q, base: { ...q.base, groesse: 0 } }, S.p.massstab)} mm.${S.p.massstab === 28 ? ' Bei 28 mm fallen die feinsten Linien weg.' : ''}`;
+  $('groesseHinweis').textContent = `${K.label} im Maßstab ${S.p.massstab} mm: rund ${fmt(K.h * k)} mm bis zum Scheitel, passende Base ${baseGroesse({ ...q, base: { ...q.base, groesse: 0 } }, S.p.massstab)} mm.${S.p.massstab === 28 ? ' Bei 28 mm entfallen die kleinsten Farbflecken.' : ''}`;
   zeigeFarben();
   if (!opt.truppBleibt) zeigeTrupp();
   const n = S.p.figuren.reduce((s, v) => s + v.anzahl, 0);
   const sum = {
     1: `${q.name}`, 2: [GESICHTER[sp.gesicht], sp.kopf !== 'ohne' ? KOPFTEILE[sp.kopf] : geht('haar', '', sp.volk) ? HAARE[sp.haar] : ''].filter(Boolean).join(', '),
     3: [WAFFEN[sp.waffe].label, sp.neben !== 'keine' ? NEBEN[sp.neben].label : '', HALTUNGEN[sp.haltung]].filter((x) => x && x !== 'Keine').join(', '),
-    4: q.farben.fil.map((id) => farbeVon(id).label).join(', '), 5: `${S.p.massstab} mm, ${STILE[S.p.stil]}, ${BOEDEN[q.base.boden]}`, 6: n === 1 ? '1 Figur' : `${n} Figuren`,
+    4: q.farben.fil.map((id) => farbeVon(id).label).join(', '), 5: `${S.p.massstab} mm, ${BOEDEN[q.base.boden]}`, 6: n === 1 ? '1 Figur' : `${n} Figuren`,
   };
   for (const [i, t] of Object.entries(sum)) document.querySelector(`[data-sum="${i}"]`).textContent = t;
   $('btnZurueck').disabled = !S.alt.length;
@@ -345,7 +325,7 @@ function verdrahte() {
   for (const g of Object.keys(GRUPPEN)) $(g).addEventListener('click', (e) => { const b = e.target.closest('.opt'); if (!b) return; aendere(() => { if (g === 'volk') neuesVolk(b.dataset.v); else f().sp[g] = b.dataset.v; }); });
   $('vorlagen').addEventListener('click', (e) => { const b = e.target.closest('.opt'); if (!b) return; aendere(() => { const q = f(), v = ausVorlage(b.dataset.v); S.p.figuren[S.aktiv] = { ...v, anzahl: q.anzahl, base: { ...v.base, text: q.base.text, form: q.base.form } }; }); });
   const segment = (id, fn) => $(id).addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b) aendere(() => fn(b.dataset.v)); });
-  segment('massstab', (v) => { S.p.massstab = +v; }); segment('stil', (v) => { S.p.stil = v; });
+  segment('massstab', (v) => { S.p.massstab = +v; });
   segment('boden', (v) => { f().base.boden = v; }); segment('form', (v) => { f().base.form = v; }); segment('groesse', (v) => { f().base.groesse = +v; });
   $('rand').addEventListener('change', (e) => aendere(() => { f().base.rand = e.target.checked; }));
   $('nummern').addEventListener('change', (e) => aendere(() => { S.p.nummern = e.target.checked; }));

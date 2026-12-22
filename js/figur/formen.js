@@ -154,6 +154,27 @@ export function stern(cx, cy, r, ri, n = 5, dreh = 90) {
   return form(o);
 }
 
+// ---------------------------------------------------------------------------
+// Kantige Teile an Knochen und das Umrechnen von Körpermaßen
+// ---------------------------------------------------------------------------
+/**
+ * Vieleck entlang eines Knochens P → Q. Punkte [ende, laengs, quer]: ende 0 = von P, 1 = von Q aus gemessen,
+ * laengs in Richtung P → Q, quer nach außen (s = -1: linke, s = 1: rechte Körperseite vom Betrachter aus).
+ */
+export function entlang(P, Q, s, ...pts) {
+  const L = Math.hypot(Q[0] - P[0], Q[1] - P[1]) || 1, dx = (Q[0] - P[0]) / L, dy = (Q[1] - P[1]) / L, nx = -dy * s, ny = dx * s;
+  return form(pts.map(([e, u, v]) => { const A = e ? Q : P; return [A[0] + dx * u + nx * v, A[1] + dy * u + ny * v]; }));
+}
+/** Stückweise gerade Kennlinie durch [x, y]-Paare, außerhalb verlängert. */
+export function kennlinie(ps) {
+  return (x) => {
+    let i = 0;
+    while (i < ps.length - 2 && x > ps[i + 1][0]) i++;
+    const [a, b] = ps[i], [c, d] = ps[i + 1];
+    return b + ((x - a) * (d - b)) / (c - a);
+  };
+}
+
 /** Umrisskasten [x0, y0, x1, y1]. */
 export function kasten4(f) {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;

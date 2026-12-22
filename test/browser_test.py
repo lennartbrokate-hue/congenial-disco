@@ -30,15 +30,14 @@ with sync_playwright() as pw:
         check(leer == 0, f'{g}: {len(ids)} Möglichkeiten, alle Kacheln gezeichnet')
         p.click('#vorlagen .opt[data-v="ritter"]'); fertig(p)
     # Farben
-    p.evaluate("document.querySelector('#st4').open = true"); p.click('.fach[data-i="2"]'); p.click('#palette button[data-id="rot"]'); fertig(p)
-    check('rot' in zustand(p)['fil'], 'Kleidung auf Rot umgestellt')
+    p.evaluate("document.querySelector('#st4').open = true"); p.click('.fach[data-i="2"]'); p.click('#palette button[data-id="nachtblau"]'); fertig(p)
+    check('nachtblau' in zustand(p)['fil'], 'Kleidung auf Nachtblau umgestellt')
     p.click('.rolle[data-r="haar"] button[data-i="4"]'); fertig(p); check(zustand(p)['p']['figuren'][0]['farben']['rollen']['haar'] == 4, 'Haare bekommen Filament 4')
-    p.click('#btnFarbStandard'); fertig(p); check('marineblau' in zustand(p)['fil'], 'Standardfarben zurück')
+    p.click('#btnFarbStandard'); fertig(p); check('rotbasic' in zustand(p)['fil'], 'Standardfarben zurück')
     # Größe, Stil, Base
     p.evaluate("document.querySelector('#st5').open = true")
     for m in (28, 40, 54, 75, 32):
         p.click(f'#massstab [data-v="{m}"]'); fertig(p); z = zustand(p); check(not z['pr'] and z['p']['massstab'] == m, f'Maßstab {m} mm')
-    p.click('#stil [data-v="pixel"]'); fertig(p); check(not zustand(p)['pr'], 'Pixel-Stil'); p.screenshot(path=f'{OUT}/pixel.png'); p.click('#stil [data-v="comic"]'); fertig(p)
     for b in ('wiese', 'erde', 'holz', 'wasser', 'lava', 'glatt', 'stein'):
         p.click(f'#boden [data-v="{b}"]'); fertig(p)
         if zustand(p)['pr']: check(False, 'Boden ' + b)
@@ -48,6 +47,11 @@ with sync_playwright() as pw:
     p.fill('#text', 'Mira'); p.wait_for_timeout(500); fertig(p); check(zustand(p)['p']['figuren'][0]['base']['text'] == 'Mira' and not zustand(p)['w'], 'Schrift auf der Base')
     p.fill('#text', 'Ein viel zu langer Name x'); p.wait_for_timeout(500); fertig(p); check(any('zu lang' in w for w in zustand(p)['w']), 'zu lange Schrift wird gemeldet')
     p.fill('#text', ''); p.wait_for_timeout(500); fertig(p)
+    # Alte Datei aus Version 1.0 (mit Pixel-Stil, ohne die Rolle „Holz und Griffe“)
+    alt = {'generator': 'Figurengenerator', 'version': '1.0', 'projekt': {'massstab': 40, 'stil': 'pixel', 'figuren': [{'name': 'Alt', 'anzahl': 1, 'sp': {'volk': 'zwerg', 'waffe': 'axt', 'ruestung': 'platte'}, 'farben': {'fil': ['schwarz', 'beige', 'rot', 'grau'], 'rollen': {'linie': 1, 'haut': 2, 'haar': 3, 'stoff': 3, 'akzent': 3, 'hose': 4, 'metall': 4, 'leder': 1, 'hell': 2, 'sockel': 1, 'boden': 4, 'rand': 3}}, 'base': {'form': 'rund', 'groesse': 0, 'boden': 'stein', 'rand': True, 'text': ''}}]}}
+    json.dump(alt, open(f'{OUT}/alt.json', 'w')); p.set_input_files('#fileLoad', f'{OUT}/alt.json'); p.wait_for_timeout(300); fertig(p); z = zustand(p)
+    check(z['p']['massstab'] == 40 and 'stil' not in z['p'] and z['p']['figuren'][0]['farben']['rollen']['holz'] == 1 and not z['pr'], 'Datei aus Version 1.0 lässt sich laden')
+    p.click('#btnZurueck'); fertig(p)
     # Trupp
     p.evaluate("document.querySelector('#st6').open = true"); p.click('.mann [data-d="1"]'); p.click('.mann [data-d="1"]'); fertig(p)
     check(zustand(p)['p']['figuren'][0]['anzahl'] == 3 and zustand(p)['n'] == 1, 'drei gleiche Figuren auf einer Platte')

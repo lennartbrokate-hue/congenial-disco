@@ -135,7 +135,22 @@ export function inter2(a, b) {
 
 export function offset2(a, d, join = 'Round', seg = 16) {
   if (a.isEmpty() || d === 0) return a;
-  return track(a.offset(d, join, 2, seg));
+  const r = track(a.offset(d, join, 2, seg)), A = a.area();
+  // Clipper liest den Drehsinn an der untersten Kontur ab. Liegt dort ein Splitter ohne Fläche oder ein Loch, läuft der
+  // Versatz verkehrt herum: Die Fläche verschwindet oder schrumpft beim Erweitern. Dann mit einer Hilfsfläche darunter wiederholen.
+  return (d > 0 ? r.area() < A : r.area() < A * 0.02) ? versatzSicher(a, d, join, seg) : r;
+}
+function versatzSicher(a, d, join, seg) {
+  const inhalt = (p) => { let s = 0; for (let i = 0; i < p.length; i++) { const q = p[(i + 1) % p.length]; s += p[i][0] * q[1] - q[0] * p[i][1]; } return s / 2; };
+  const P = a.toPolygons().filter((p) => Math.abs(inhalt(p)) > 1e-5);
+  if (!P.length) return empty2();
+  let x = Infinity, y = Infinity;
+  for (const p of P) for (const q of p) { if (q[0] < x) x = q[0]; if (q[1] < y) y = q[1]; }
+  const w = 1 + 3 * Math.abs(d), o = y - 5 - 2 * Math.abs(d); // Hilfsfläche mit Abstand unter allem
+  const h = poly2([...P, [[x, o - w], [x + w, o - w], [x + w, o], [x, o]]], 'Positive').offset(d, join, 2, seg);
+  const rest = h.toPolygons().filter((p) => p.some((q) => q[1] > (y + o) / 2));
+  h.delete();
+  return rest.length ? poly2(rest, 'Positive') : empty2();
 }
 
 export function translate2(a, x, y) {

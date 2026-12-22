@@ -6,24 +6,15 @@
 import * as G from './lib/geo.js';
 import { BED, EXCLUDE, TOWER, fixDegenerates, layerFilaments, swapEstimate, flushMatrix, towerEstimate, primeVolume } from './lib/checks.js';
 import { baueFigur } from './figur/figur.js';
-import { umriss, flaechen, konturBreite, pixelRaster, pixelFlaeche } from './umriss.js';
-import { baueBase, maxSteg } from './base.js';
-import { DRUCK, normalize, mmJeEinheit, dicke, baseGroesse, farbeVon, standardCharge, VERSION } from './params.js';
+import { umriss, flaechen, konturBreite } from './umriss.js';
+import { baueBase } from './base.js';
+import { DRUCK, FUSS_FREI, normalize, mmJeEinheit, dicke, baseGroesse, maxSteg, farbeVon, standardCharge, VERSION } from './params.js';
 
 const hash = (s) => { let h = 7; for (const c of s) h = (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0; return h || 1; };
 
-/** Pixelkante in mm: zwei Bahnen breit, bei großen Figuren gröber. */
-export const pixelKante = (k) => Math.max(0.84, Math.round(k * 2.6 * 20) / 20);
-
 /** Flächen einer Figur (mm, Ansicht von vorn): Umriss, Farben vorn und hinten. */
-export function zeichnung(f, massstab, stil) {
-  const k = mmJeEinheit(massstab), fig = baueFigur(f.sp), rollen = f.farben.rollen;
-  if (stil === 'pixel') {
-    const R = pixelRaster(fig.teile, k, rollen, pixelKante(k), (fig.hals || 0) * k);
-    const sil = pixelFlaeche(R, (i) => R.sil[i]), je = (A) => { const m = new Map(); for (const s of [1, 2, 3, 4]) if (s !== rollen.linie) { const c = pixelFlaeche(R, (i) => R.sil[i] && A[i] === s); if (!c.isEmpty()) m.set(s, G.offset2(c, -0.03, 'Miter')); } return m; };
-    return { fig, k, sil, vorn: je(R.vorn), hinten: je(R.hinten) };
-  }
-  const sil = umriss(fig.teile, k);
+export function zeichnung(f, massstab) {
+  const k = mmJeEinheit(massstab), fig = baueFigur(f.sp), rollen = f.farben.rollen, sil = umriss(fig.teile, k);
   return { fig, k, sil, vorn: flaechen(fig.teile, k, rollen, false, { umriss: sil }), hinten: flaechen(fig.teile, k, rollen, true, { umriss: sil }) };
 }
 
@@ -36,12 +27,12 @@ export function zeichnung(f, massstab, stil) {
 export const kern = (sil, farben) => G.diff2(sil, G.simplify2(G.offset2(G.offset2(G.union2([...farben.values()]), 0.004, 'Miter'), -0.004, 'Miter'), 0.001));
 
 /** Eine Figur als Druckteile: je Filament (1 … 4 der Figur) ein Körper. */
-export function baueKoerper(f, massstab, stil, T) {
-  const Z = zeichnung(f, massstab, stil), E = DRUCK.farbtiefe, linie = f.farben.rollen.linie, hinweise = [...Z.fig.hinweise];
+export function baueKoerper(f, massstab, T) {
+  const Z = zeichnung(f, massstab), E = DRUCK.farbtiefe, linie = f.farben.rollen.linie, hinweise = [...Z.fig.hinweise];
   const b = G.bounds2(Z.sil), stand = 2 * Math.max(Math.abs(Z.fig.fuss[0]), Z.fig.fuss[1]) * Z.k;
-  const D = baseGroesse(f, massstab), platz = maxSteg(f.base.form, D, T);
+  const D = baseGroesse(f, massstab, T), platz = maxSteg(f.base.form, D, T);
   const steg = Math.max(6, Math.min(stand, platz));
-  if (stand > platz + 2) hinweise.push(`Die Figur steht breiter als der Schlitz einer ${D}-mm-Base – die Füße ragen seitlich etwas über den Fels.`);
+  if (stand > platz + FUSS_FREI) hinweise.push(`Die Figur steht breiter als der Schlitz einer ${D}-mm-Base – die Füße ragen seitlich etwas über den Fels.`);
   const tief = T + DRUCK.huegel - DRUCK.boden - 0.2, c = 0.6, h = steg / 2;
   const fuss = G.poly2([[[-h, 0.8], [-h, -tief + c], [-h + c, -tief], [h - c, -tief], [h, -tief + c], [h, 0.8]]]);
   // Der Steg braucht über seine ganze Länge Verbindung zur Figur: Lücken zwischen den Füßen bis 0,8 mm Höhe füllen
@@ -153,10 +144,10 @@ export function buildModel(p0, onStep = () => {}, merker = null) {
   const lauf = {}; // laufende Nummer je gleicher Bezeichnung
   p.figuren.forEach((f, i) => {
     onStep(p.figuren.length > 1 ? `Figur ${i + 1} von ${p.figuren.length}` : 'Figur', 0.05 + (0.75 * i) / p.figuren.length);
-    const key = JSON.stringify([VERSION, p.massstab, p.stil, T, f.sp, f.farben.rollen, f.base, f.name, unten, p.nummern && [f.anzahl, lauf[f.base.text || f.name] || 0]]);
+    const key = JSON.stringify([VERSION, p.massstab, T, f.sp, f.farben.rollen, f.base, f.name, unten, p.nummern && [f.anzahl, lauf[f.base.text || f.name] || 0]]);
     let r = merker && merker.get(key);
     if (!r) {
-      const K = baueKoerper(f, p.massstab, p.stil, T);
+      const K = baueKoerper(f, p.massstab, T);
       const nr = (n) => [f.base.text, p.nummern ? String(n) : ''].filter(Boolean).join(' ');
       const start = lauf[f.base.text || f.name] || 0, texte = p.nummern ? Array.from({ length: f.anzahl }, (_, n) => nr(start + n + 1)) : [f.base.text];
       const sockel = texte.map((t) => ({ text: t, ...baueSockel(f, K, T, t, unten) }));

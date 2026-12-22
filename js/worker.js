@@ -48,7 +48,7 @@ self.onmessage = async (ev) => {
         }),
       }));
       // flache Zeichnung der bearbeiteten Figur, genau wie gedruckt
-      const f = res.params.figuren[Math.min(m.aktiv || 0, res.params.figuren.length - 1)], Z = zeichnung(f, res.params.massstab, res.params.stil);
+      const f = res.params.figuren[Math.min(m.aktiv || 0, res.params.figuren.length - 1)], Z = zeichnung(f, res.params.massstab);
       const pol = (M) => [...M].map(([slot, cs]) => ({ slot, p: cs.toPolygons() }));
       const flach = { sil: Z.sil.toPolygons(), vorn: pol(Z.vorn), hinten: pol(Z.hinten), linie: f.farben.rollen.linie, fil: f.farben.fil };
       freeAll();

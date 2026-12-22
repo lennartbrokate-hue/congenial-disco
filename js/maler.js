@@ -24,41 +24,44 @@ export function male(cv, teile, farben, feld, hinten = false, opt = {}) {
   const c = cv.getContext('2d'), [x0, y0, x1, y1] = feld, s = Math.min(cv.width / (x1 - x0), cv.height / (y1 - y0));
   c.clearRect(0, 0, cv.width, cv.height);
   c.setTransform((hinten ? -1 : 1) * s, 0, 0, -s, cv.width / 2 - ((hinten ? -1 : 1) * s * (x0 + x1)) / 2, cv.height / 2 + (s * (y0 + y1)) / 2);
-  c.lineJoin = 'round';
-  const F = (r) => anzeige(farbeVon(farben.fil[(farben.rollen[r] || farben.rollen.linie) - 1]).color), linie = F('linie');
+  c.lineJoin = 'miter'; c.miterLimit = 2;
+  const slot = (r) => farben.rollen[r] || farben.rollen.linie, F = (r) => anzeige(farbeVon(farben.fil[slot(r) - 1]).color), linie = F('linie');
   const liste = teile.map((t, i) => ({ t, i, z: (hinten ? t.zb ?? t.z : t.z) || 0 })).filter(({ t }) => !t.nur || (t.nur === 'h') === hinten).sort((a, b) => a.z - b.z || a.i - b.i);
-  const w = 1.9;
+  const w = 3; // Kontur in Einheiten, wie im Druck bei 32 mm
   for (const { t } of liste) {
-    const p = weg(t.f), r = hinten ? t.rb ?? t.r : t.r, l = (t.l ?? 1) * w, dunkel = F(r) === linie;
-    if (l > 0) { c.strokeStyle = linie; c.lineWidth = l * 1.7; c.stroke(p); }
+    const p = weg(t.f), r = (hinten ? t.rb : null) ?? t.r, l = (t.l ?? 1) * w, dunkel = slot(r) === farben.rollen.linie;
     c.fillStyle = F(r); c.fill(p);
-    const ds = [...(t.b || []), ...((hinten ? t.h : t.v) || [])];
-    if (!ds.length) continue;
-    c.save(); c.clip(p);
-    for (const d of ds) {
-      const q = weg(d.f);
-      if (d.l) { c.strokeStyle = linie; c.lineWidth = d.l * w * 1.5; c.stroke(q); }
-      c.fillStyle = dunkel && d.r === 'linie' && d.min ? F('hell') : F(d.r); c.fill(q);
+    const glanz = dunkel ? (t.g || []).map((d) => ({ ...d, r: d.r || (slot('metall') === farben.rollen.linie ? 'hell' : 'metall') })) : [];
+    const ds = [...(t.b || []), ...((hinten ? t.h : t.v) || []), ...glanz];
+    if (ds.length) {
+      c.save(); c.clip(p);
+      for (const d of ds) {
+        const q = weg(d.f);
+        c.fillStyle = F(d.r === 'zeichen' ? (slot('hell') !== slot(r) ? 'hell' : 'linie') : d.r); c.fill(q);
+        if (d.l) { c.strokeStyle = linie; c.lineWidth = d.l * w; c.stroke(q); }
+      }
+      c.restore();
     }
-    c.restore();
+    if (l > 0) { c.strokeStyle = linie; c.lineWidth = l; c.stroke(p); }
   }
 }
 
-/** Kleine Draufsicht einer Base als Kachelbild: Bodenmuster schematisch. */
-export function maleBoden(cv, art, farben, feldW = 64) {
+/** Kleine Draufsicht einer Base als Kachelbild: Bodenmuster schematisch, farbiger Rand nur, wenn er gewählt ist. */
+export function maleBoden(cv, art, farben, rand = false, feldW = 64) {
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   cv.width = cv.height = Math.round(feldW * dpr);
-  const c = cv.getContext('2d'), F = (r) => anzeige(farbeVon(farben.fil[farben.rollen[r] - 1]).color);
+  const c = cv.getContext('2d'), F = (r) => anzeige(farbeVon(farben.fil[farben.rollen[r] - 1]).color), R = rand ? 15.2 : 17.2, lava = art === 'lava';
   c.setTransform(cv.width / 40, 0, 0, cv.width / 40, cv.width / 2, cv.width / 2);
   const kreis = (r, f) => { c.beginPath(); c.arc(0, 0, r, 0, 7); c.fillStyle = f; c.fill(); };
-  kreis(19, F('rand')); kreis(17, F('sockel')); kreis(16, art === 'lava' ? F('sockel') : F('boden'));
-  c.save(); c.beginPath(); c.arc(0, 0, 16, 0, 7); c.clip();
-  c.strokeStyle = art === 'lava' ? F('boden') : F('sockel'); c.lineWidth = art === 'lava' ? 2 : 1.3; c.lineCap = 'round'; c.lineJoin = 'round';
+  if (rand) kreis(19, F('rand'));
+  kreis(rand ? 16.8 : 19, F('sockel')); kreis(R, F(lava ? 'sockel' : 'boden'));
+  c.save(); c.beginPath(); c.arc(0, 0, R, 0, 7); c.clip();
+  c.strokeStyle = F(lava ? 'boden' : 'sockel'); c.lineWidth = lava ? 2.3 : 1.7; c.lineCap = 'round'; c.lineJoin = 'round';
   const L = (...pts) => { c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); };
-  if (art === 'stein' || art === 'lava') { L([-17, -6], [-8, -8], [-3, -3], [5, -5], [17, -9]); L([-8, -8], [-6, -17]); L([5, -5], [4, -17]); L([-3, -3], [-6, 5], [-17, 6]); L([-6, 5], [-3, 17]); L([5, -5], [8, 4], [-3, -3]); L([8, 4], [17, 3]); L([8, 4], [6, 17]); }
-  if (art === 'holz') { for (const y of [-10, -3.4, 3.4, 10]) L([-17, y], [17, y]); L([-4, -10], [-4, -3.4]); L([7, -3.4], [7, 3.4]); L([-8, 3.4], [-8, 10]); L([3, 10], [3, 17]); L([2, -17], [2, -10]); }
-  if (art === 'wasser') for (const [x, y] of [[-10, -9], [4, -10], [-3, -2], [10, -1], [-11, 5], [2, 7], [9, 12], [-5, 13]]) { c.beginPath(); c.moveTo(x - 4.4, y + 1); c.quadraticCurveTo(x, y - 3.4, x + 4.4, y + 1); c.stroke(); }
-  if (art === 'wiese') for (const [x, y] of [[-9, -7], [2, -10], [10, -3], [-3, 0], [-11, 5], [5, 7], [-3, 12]]) { L([x - 2.6, y - 2.4], [x - 0.8, y + 1.6]); L([x, y - 3.4], [x, y + 1.6]); L([x + 2.6, y - 2.4], [x + 0.8, y + 1.6]); }
-  if (art === 'erde') { L([-11, -5], [-6, -7], [-3, -3], [2, -4]); L([-3, -3], [-4, 1]); L([6, -10], [9, -6], [13, -6]); L([-10, 7], [-5, 5], [-2, 9]); L([4, 3], [8, 5], [7, 10], [11, 12]); }
+  if (art === 'stein' || lava) { L([-18, -6], [-8, -8], [-3, -3], [5, -5], [18, -9]); L([-8, -8], [-6, -18]); L([5, -5], [4, -18]); L([-3, -3], [-6, 5], [-18, 6]); L([-6, 5], [-3, 18]); L([5, -5], [8, 4], [-3, -3]); L([8, 4], [18, 3]); L([8, 4], [7, 18]); }
+  if (art === 'holz') { for (const y of [-6.6, 0, 6.6]) L([-18, y], [18, y]); L([-5, -6.6], [-5, 0]); L([6, 0], [6, 6.6]); L([-3, 6.6], [-3, 18]); L([4, -18], [4, -6.6]); }
+  if (art === 'wasser') for (const [x, y] of [[-8, -10], [6, -8], [-10, 0], [3, 1], [12, 5], [-4, 9], [7, 12]]) { c.beginPath(); c.moveTo(x - 4.6, y + 1.2); c.quadraticCurveTo(x, y - 3.8, x + 4.6, y + 1.2); c.stroke(); }
+  if (art === 'wiese') for (const [x, y] of [[-8, -8], [4, -10], [11, -2], [-1, 0], [-10, 5], [6, 8], [-3, 12]]) { L([x - 2.2, y - 2.4], [x - 0.5, y + 2]); L([x + 2.4, y - 3], [x + 0.6, y + 2]); }
+  if (art === 'erde') { L([-12, -5], [-7, -8], [-3, -4], [2, -5]); L([6, -11], [9, -6], [14, -6]); L([-11, 6], [-5, 4], [-1, 9]); L([4, 3], [9, 5], [8, 11]); }
   c.restore();
 }
