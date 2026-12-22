@@ -2,6 +2,13 @@
 
 Wünsche und offene Punkte. Neue Wünsche aus dem Chat hier und im Wissensspeicher (Dokument 20) eintragen.
 
+## Für die nächste Version
+
+1. **Waffen rutschen hinters Ohr** (Lennart, 22.12.2026): Bei Figuren mit langen Ohren verschwindet die Waffe manchmal hinter dem Ohr.
+   - *Ursache:* In der Vorderansicht liegen die Ohren über der Waffe (`z` 45 bei Elf und Goblin, sonst 39; Waffe 31,5, Hand 33). In der Rückansicht ist es genauso (`zb` 77 bzw. 39 gegen 31,5) – die Waffe steckt also von beiden Seiten gesehen hinter dem Ohr, und das sieht falsch aus.
+   - *Betroffen* (nachgemessen im Maßstab 32 mm, mehr als 1,5 mm² verdeckt): vor allem der Goblin, bei 45 von 72 Kombinationen aus Haltung und Waffe oder Zweithand, im Angriff teils die halbe Waffe (Hackmesser 51 %). Elf bei 20 von 72, höchstens 9 % der Waffe. Bei den übrigen Völkern nur einzelne, meist Doppelaxt und Hammer, beim Troll auch die Armbrust.
+   - *Lösungsidee, noch nicht ausprobiert:* In der Vorderansicht die Ohren knapp unter die Waffe legen (`kopfTeile` in `js/figur/koepfe.js`), hinten bleiben sie oben. Beim Goblin zusätzlich die Waffe weiter nach außen halten oder drehen (`haltung` in `js/figur/figur.js`), damit sich die Umrisse weniger überschneiden. Danach alle Völker, Haltungen und Waffen auf Kontaktbögen ansehen, auch mit Schulterplatten und Helmen.
+
 ## Wünsche von Lennart (21./22.12.2026) – umgesetzt in 1.0
 
 - Figurengenerator für Tabletop-Spiele, allgemein, an keine Lizenz angelehnt; Orks, Elfen usw. zur Auswahl, Farben und Waffen anpassbar.
