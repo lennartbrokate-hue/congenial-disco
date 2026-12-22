@@ -4,7 +4,12 @@ Wünsche und offene Punkte. Neue Wünsche aus dem Chat hier und im Wissensspeich
 
 ## Für die nächste Version
 
-Zurzeit kein offener Wunsch. Als Nächstes kommen die Ergebnisse des Probedrucks (unten, Punkt 1).
+1. **Tiere mit aufnehmen** (Lennart, 22.12.2026).
+   - *Noch offen:* Welche Tiere? Nur als eigene Figuren (wilde Tiere, Begleiter) oder auch als Reittiere?
+   - *Vorschlag von Claude, noch nicht abgesprochen:* mit Wolf, Bär, Wildschwein, Pferd, Adler und Riesenspinne anfangen. Von der Seite gezeichnet erkennt man sie am besten, und die Rückseite ist dann dasselbe Bild gespiegelt.
+   - *Was dafür nötig ist:* ein eigener Bauplan ohne Hände, Waffen und Rüstungen der Völker, dafür mit Haltung, Fellfarben und z. B. Sattel oder Halsband; eine ovale oder längliche Base (z. B. 60 × 35 mm), die gibt es noch nicht. Die Mindestmaße gelten genauso, also keine dünnen Beine und Schwänze.
+
+Dazu kommen die Ergebnisse des Probedrucks (unten, Punkt 1).
 
 ## Umgesetzt in 2.0 (22.12.2026)
 
@@ -36,8 +41,8 @@ Dazu ohne eigenen Wunsch: beide Augen bleiben unter jeder Frisur und Kopfbedecku
 
 ## Ideen
 
-- **Mehr Völker und Berufe:** Zentaur, Drache als große Figur, Untote mit Rüstung, Tiere als Begleiter (Wolf, Bär, Adler), Stadtwache, Händlerin, Pirat.
-- **Reittiere** und breite Figuren auf ovaler oder 60 × 35-mm-Base.
+- **Mehr Völker und Berufe:** Zentaur, Drache als große Figur, Untote mit Rüstung, Stadtwache, Händlerin, Pirat.
+- **Reittiere** mit Reiter und andere breite Figuren auf ovaler oder 60 × 35-mm-Base (siehe Wunsch 1).
 - **Geländeteile im selben Stil:** Bäume, Mauern, Fässer, Truhen, Torbogen – flach zum Hinstellen.
 - **Spielhilfen:** Zustands-Ringe für die Base, Lebenspunkte als kleine Marken, Aufbewahrungsschiene für einen ganzen Trupp.
 - **Spielfiguren-Set** mit gleichen Umrissen in sechs Farben, z. B. für Brettspiele – erst nach der Spielzeug-Frage.
