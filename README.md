@@ -4,7 +4,7 @@ Ein Programm im Browser, das **farbige Tabletop-Figuren zum Hinstellen** für de
 
 <p><img src="bilder/beispiele.png" width="100%" alt="Die 18 Vorlagen: Halbling, Zwerg, Goblin, Skelett, Ritterin, Totenmagier, Elf, Ork, Schwertwache, Kopfgeldjäger, Echse, Dämon, Barbar, Magier, Golem, Bannerträger, Troll und Minotaurus"></p>
 
-**Online:** sobald GitHub Pages an ist (Settings → Pages → Branch `main`, Ordner `/`), unter `https://lennartbrokate-hue.github.io/<Name dieses Repositorys>/`. Die Seite läuft unter jedem Namen, das Repository darf also umbenannt werden.
+**Online:** https://lennartbrokate-hue.github.io/congenial-disco/ – immer der Stand von `main` (GitHub Pages). Wird das Repository umbenannt, ändert sich die Adresse mit (`https://lennartbrokate-hue.github.io/<neuer Name>/`) und die alte läuft ins Leere; die Seite selbst läuft unter jedem Namen.
 
 Gehört zum Projekt „3D-Druckservice Rostock“ (Idee I-021, Wissensspeicher Dokument 20). Geometriekern (Manifold), Schrift, Prüfungen, STL und Bambu-Projektdatei stammen aus dem [Brückengenerator](https://github.com/lennartbrokate-hue/Brueckengenerator) bzw. dem [Generator 3D-Shop](https://github.com/fbw159/Generator_3D-Shop) (Ordner `js/lib/`).
 
