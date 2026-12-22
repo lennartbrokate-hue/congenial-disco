@@ -115,6 +115,7 @@ export function normFigur(f0) {
   for (const r of Object.keys(ROLLEN)) { const v = Math.round(+(fa.rollen || {})[r]); rollen[r] = v >= 1 && v <= 4 ? v : d.rollen[r]; }
   const b = { ...B0, ...(f.base || {}) };
   return {
+    ...(f.probe ? { probe: f.probe } : {}),
     name: text(f.name || VOELKER[sp.volk].label, 40), anzahl: Math.max(1, Math.min(60, Math.round(+f.anzahl) || 1)), sp, farben: { fil, rollen },
     base: { form: wahl(b.form, BASEFORMEN, 'rund'), groesse: BASEGROESSEN.includes(+b.groesse) ? +b.groesse : 0, boden: wahl(b.boden, BOEDEN, 'stein'), rand: b.rand !== false, text: text(b.text, 24) },
   };

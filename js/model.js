@@ -8,6 +8,7 @@ import { BED, EXCLUDE, TOWER, fixDegenerates, layerFilaments, swapEstimate, flus
 import { baueFigur } from './figur/figur.js';
 import { umriss, flaechen, konturBreite, pixelRaster, pixelFlaeche } from './umriss.js';
 import { baueBase, maxSteg } from './base.js';
+import { probeZeichnung } from './stil/stile.js';
 import { DRUCK, normalize, mmJeEinheit, dicke, baseGroesse, farbeVon, standardCharge, VERSION } from './params.js';
 
 const hash = (s) => { let h = 7; for (const c of s) h = (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0; return h || 1; };
@@ -17,6 +18,7 @@ export const pixelKante = (k) => Math.max(0.84, Math.round(k * 2.6 * 20) / 20);
 
 /** Flächen einer Figur (mm, Ansicht von vorn): Umriss, Farben vorn und hinten. */
 export function zeichnung(f, massstab, stil) {
+  if (f.probe) return probeZeichnung(f.probe, mmJeEinheit(massstab));
   const k = mmJeEinheit(massstab), fig = baueFigur(f.sp), rollen = f.farben.rollen;
   if (stil === 'pixel') {
     const R = pixelRaster(fig.teile, k, rollen, pixelKante(k), (fig.hals || 0) * k);
