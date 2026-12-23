@@ -4,7 +4,7 @@ import { eck, rund, zus, band, lage, kasten, kasten4, abb, spiegel } from './for
 import { WAFFEN, NEBEN, schildForm } from './waffen.js';
 import { emblem } from './embleme.js';
 
-export const RUECKEN = { nichts: 'Nichts', umhang: 'Umhang', koecher: 'Köcher', rucksack: 'Rucksack', federn: 'Federflügel', haut: 'Hautflügel' };
+export const RUECKEN = { nichts: 'Nichts', umhang: 'Umhang', koecher: 'Köcher', rucksack: 'Rucksack', federn: 'Federflügel', haut: 'Drachenflügel' };
 
 const D = (f, r, o = {}) => ({ f, r, ...o });
 const linie = (pts, b = 2.9) => D(band(pts, b, { gerade: true, stumpf: true }), 'linie', { s: b });

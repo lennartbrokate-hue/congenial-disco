@@ -6,6 +6,10 @@ Wünsche und offene Punkte. Neue Wünsche aus dem Chat hier und im Wissensspeich
 
 Noch keine neuen Wünsche. Dazu kommen die Ergebnisse des Probedrucks (unten, Punkt 1).
 
+## Umgesetzt in 3.1 (23.12.2026)
+
+- **Natürlichere Namen** (Lennart, 23.12.2026: „Elfenbogen“ und „Zwergenhammer“ klingen komisch) – Elfenjäger statt Elfen-Bogen, Kampfzwerg statt Zwergen-Hammer. Im selben Sinn von Claude geändert: Königswache statt Schwertwache, Eberreiter statt Keilerreiter, Echse statt Echsenvolk, Drachenflügel statt Hautflügel. Eine Vorlage heißt nach der Figur, nicht nach der Waffe.
+
 ## Umgesetzt in 3.0 (23.12.2026)
 
 1. **Tiere mit aufnehmen** (Lennart, 22.12.2026: „Beides“) – als eigene Figuren und als Reittiere mit Reiter.

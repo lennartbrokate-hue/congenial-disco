@@ -10,7 +10,7 @@ import { HAARE, BAERTE, GESICHTER, KOPFTEILE, kopfTeile } from './figur/koepfe.j
 import { kasten4, spiegel } from './figur/formen.js';
 import {
   VERSION, PALETTE, ROLLEN, ROLLEN_VOLK, ROLLEN_TIER, TIERROLLEN, BASEROLLEN, BOEDEN, BASEFORMEN, MASSSTAEBE, VOLK_FARBEN, TIER_FARBEN, VORLAGEN,
-  farbeVon, ausVorlage, normalize, normFigur, wuerfeln, wuerfelReiter, wuerfelTier, wuerfelAlles, standardFarben, tierRollen, figurName, figurHoehe, groessenFuer, baseBreite, baseName, baseGroesse, mmJeEinheit, fmt, safeName, standardCharge,
+  farbeVon, ausVorlage, normalize, neueNamen, normFigur, wuerfeln, wuerfelReiter, wuerfelTier, wuerfelAlles, standardFarben, tierRollen, figurName, figurHoehe, groessenFuer, baseBreite, baseName, baseGroesse, mmJeEinheit, fmt, safeName, standardCharge,
 } from './params.js';
 
 const $ = (id) => document.getElementById(id);
@@ -46,9 +46,9 @@ const ausLink = (s) => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(
 function laden() {
   const m = location.hash.match(/^#f=(.+)$/);
   if (m) {
-    try { S.p = normalize(ausLink(m[1])); history.replaceState(null, '', location.pathname + location.search); return; } catch (e) { melde('Der Link ist unvollständig – es geht mit deinem letzten Stand weiter.', true); }
+    try { S.p = normalize(neueNamen(ausLink(m[1]))); history.replaceState(null, '', location.pathname + location.search); return; } catch (e) { melde('Der Link ist unvollständig – es geht mit deinem letzten Stand weiter.', true); }
   }
-  try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o) { S.p = normalize(o.p); S.aktiv = Math.min(o.aktiv || 0, S.p.figuren.length - 1); return; } } catch (e) { /* neu anfangen */ }
+  try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o) { S.p = normalize(neueNamen(o.p)); S.aktiv = Math.min(o.aktiv || 0, S.p.figuren.length - 1); return; } } catch (e) { /* neu anfangen */ }
   S.p = normalize(null);
 }
 
@@ -419,7 +419,7 @@ function verdrahte() {
   $('btnSave').addEventListener('click', () => lade(new TextEncoder().encode(JSON.stringify({ generator: 'Figurengenerator', version: VERSION, projekt: S.p }, null, 2)), `${zb() ? `Zubehoer_${safeName(S.zb.name())}` : `Figuren_${safeName(S.p.figuren.length > 1 ? 'Trupp' : f().name)}`}_Einstellungen.json`, 'application/json'));
   $('fileLoad').addEventListener('change', async (e) => {
     const d = e.target.files[0]; if (!d) return;
-    try { const o = JSON.parse(await d.text()); if (!(o.projekt || o).figuren) throw new Error('keine Figuren enthalten'); aendere(() => { S.p = normalize(o.projekt || o); S.aktiv = 0; }); melde('Einstellungen geladen.'); } catch (err) { melde('Diese Datei passt nicht: ' + err.message, true); }
+    try { const o = JSON.parse(await d.text()); if (!(o.projekt || o).figuren) throw new Error('keine Figuren enthalten'); aendere(() => { S.p = normalize(neueNamen(o.projekt || o)); S.aktiv = 0; }); melde('Einstellungen geladen.'); } catch (err) { melde('Diese Datei passt nicht: ' + err.message, true); }
     e.target.value = '';
   });
   $('btnLink').addEventListener('click', async () => {

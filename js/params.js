@@ -6,7 +6,7 @@ import { WAFFEN, NEBEN } from './figur/waffen.js';
 import { HAARE, BAERTE, GESICHTER, KOPFTEILE } from './figur/koepfe.js';
 import { EMBLEME } from './figur/embleme.js';
 
-export const VERSION = '3.0';
+export const VERSION = '3.1';
 
 /** Druckwerte (mm) – fest hinterlegt; nach dem ersten Probedruck hier anpassen. */
 export const DRUCK = {
@@ -112,15 +112,15 @@ const VT = (tier, sp = {}, base = {}) => V('tier_' + tier, TIERE[tier].label, { 
 export const VORLAGEN = [
   V('ritter', 'Ritterin', { neben: 'wappenschild', ruecken: 'umhang', haar: 'lang' }, null, { boden: 'stein' }),
   V('ork', 'Ork-Krieger', { volk: 'ork', waffe: 'doppelaxt', haar: 'zopf', ruestung: 'fell' }, null, { boden: 'erde' }),
-  V('elf', 'Elfen-Bogen', { volk: 'elf', haltung: 'angriff', waffe: 'bogen', haar: 'lang', ruestung: 'leder', ruecken: 'koecher', gesicht: 'ruhig' }, null, { boden: 'wiese' }),
-  V('zwerg', 'Zwergen-Hammer', { volk: 'zwerg', waffe: 'hammer', bart: 'zoepfe', kopf: 'helm', ruestung: 'platte', haar: 'glatze' }, null, { boden: 'stein' }),
+  V('elf', 'Elfenjäger', { volk: 'elf', haltung: 'angriff', waffe: 'bogen', haar: 'lang', ruestung: 'leder', ruecken: 'koecher', gesicht: 'ruhig' }, null, { boden: 'wiese' }),
+  V('zwerg', 'Kampfzwerg', { volk: 'zwerg', waffe: 'hammer', bart: 'zoepfe', kopf: 'helm', ruestung: 'platte', haar: 'glatze' }, null, { boden: 'stein' }),
   V('goblin', 'Goblin', { volk: 'goblin', waffe: 'saebel', haar: 'glatze', ruestung: 'leder', gesicht: 'grinsend', haltung: 'angriff', neben: 'dolch' }, null, { boden: 'erde' }),
   V('skelett', 'Skelettkrieger', { volk: 'skelett', haar: 'glatze', ruestung: 'fell', neben: 'rundschild' }, null, { boden: 'stein' }),
   V('magier', 'Magier', { waffe: 'stab', ruestung: 'robe', kopf: 'zauberhut', bart: 'lang', neben: 'buch' }, F(['schwarz', 'beige', 'kobaltblau', 'grau'], { haar: 4, akzent: 4, hell: 2 }), { boden: 'stein' }),
   V('daemon', 'Dämon', { volk: 'daemon', waffe: 'sense', haar: 'glatze', ruestung: 'fell', ruecken: 'haut', gesicht: 'wuetend' }, F(['schwarz', 'rotbasic', 'grau', 'beige'], { boden: 2 }), { boden: 'lava' }),
   V('troll', 'Troll', { volk: 'troll', waffe: 'keule', haar: 'irokese', ruestung: 'fell' }, null, { boden: 'stein' }),
   V('halbling', 'Halbling', { volk: 'halbling', waffe: 'dolch', haar: 'wild', ruestung: 'wams', gesicht: 'grinsend', neben: 'laterne' }, null, { boden: 'wiese' }),
-  V('templer', 'Schwertwache', { haltung: 'wache', waffe: 'grossschwert', ruestung: 'platte', kopf: 'topfhelm' }, null, { boden: 'stein' }),
+  V('templer', 'Königswache', { haltung: 'wache', waffe: 'grossschwert', ruestung: 'platte', kopf: 'topfhelm' }, null, { boden: 'stein' }),
   V('echse', 'Echsenjäger', { volk: 'echse', waffe: 'speer', haar: 'glatze', ruestung: 'fell' }, F(['schwarz', 'tuerkis', 'terrakotta', 'beige'], { holz: 3, boden: 2 }), { boden: 'wasser' }),
   V('barbar', 'Barbar', { waffe: 'doppelaxt', ruestung: 'fell', haar: 'wild', bart: 'kurz', haltung: 'angriff', gesicht: 'wuetend' }, F(['schwarz', 'beige', 'terrakotta', 'grau'], { haar: 3, akzent: 4, holz: 3, boden: 3 }), { boden: 'erde' }),
   V('totenmagier', 'Totenmagier', { volk: 'skelett', waffe: 'sense', haar: 'glatze', ruestung: 'robe', kopf: 'kapuze', neben: 'kugel' }, F(['schwarz', 'beige', 'dunkelgruen', 'tuerkis'], { akzent: 4, metall: 2, hell: 2, boden: 3 }), { boden: 'wiese' }),
@@ -131,7 +131,7 @@ export const VORLAGEN = [
   VR('pferderitter', 'Ritterin zu Pferd', 'pferd', { neben: 'wappenschild', ruecken: 'umhang', haar: 'lang', geschirr: 'decke', emblem: 'sonne' }, null, { boden: 'stein' }),
   VR('lanzenreiter', 'Lanzenreiter', 'pferd', { waffe: 'speer', haltung: 'angriff', kopf: 'topfhelm', ruestung: 'platte', neben: 'wappenschild', emblem: 'krone', geschirr: 'decke', pose: 'laeuft' }, null, { boden: 'stein' }, { fell: 1, maehne: 1, huf: 4, holz: 2 }),
   VR('wolfsreiter', 'Wolfsreiter', 'wolf', { volk: 'goblin', waffe: 'speer', haltung: 'angriff', haar: 'glatze', ruestung: 'leder', gesicht: 'grinsend', pose: 'laeuft' }, null, { boden: 'erde' }, { decke: 2, holz: 3, auge: 3 }),
-  VR('keilerreiter', 'Keilerreiter', 'wildschwein', { volk: 'ork', waffe: 'doppelaxt', haar: 'zopf', ruestung: 'fell' }, null, { boden: 'erde' }, { decke: 2 }),
+  VR('keilerreiter', 'Eberreiter', 'wildschwein', { volk: 'ork', waffe: 'doppelaxt', haar: 'zopf', ruestung: 'fell' }, null, { boden: 'erde' }, { decke: 2 }),
   VR('baerenreiter', 'Bärenreiter', 'baer', { volk: 'zwerg', waffe: 'hammer', bart: 'zoepfe', kopf: 'helm', ruestung: 'platte', haar: 'glatze', geschirr: 'decke', emblem: 'turm' }, null, { boden: 'stein' }, { decke: 4 }),
   VR('hirschreiter', 'Hirschreiter', 'hirsch', { volk: 'elf', haltung: 'angriff', waffe: 'bogen', haar: 'lang', ruestung: 'leder', ruecken: 'koecher', gesicht: 'ruhig' }, null, { boden: 'wiese' }, { auge: 1, huf: 3 }),
   VR('loewenreiter', 'Löwenreiter', 'loewe', { waffe: 'banner', emblem: 'sonne', kopf: 'krone', ruestung: 'platte', geschirr: 'decke', ruecken: 'umhang' }, null, { boden: 'stein' }),
@@ -162,6 +162,9 @@ export function standardFarben(sp) {
   const d = VOLK_FARBEN[sp.volk];
   return sp.art === 'reiter' ? { fil: d.fil, rollen: { ...d.rollen, ...tierRollen(sp.tier, d.fil, d.rollen) } } : d;
 }
+/** Vorlagen und Völker, die bis Version 3.0 anders hießen – nur beim Laden alter Stände, damit eigene Namen frei bleiben. */
+const FRUEHER = { 'Elfen-Bogen': 'Elfenjäger', 'Zwergen-Hammer': 'Kampfzwerg', Schwertwache: 'Königswache', Keilerreiter: 'Eberreiter', Echsenvolk: 'Echse' };
+export const neueNamen = (p) => (p && Array.isArray(p.figuren) ? { ...p, figuren: p.figuren.map((f) => (f && f.name ? { ...f, name: FRUEHER[f.name] || String(f.name).replace(/^Echsenvolk auf /, 'Echse auf ') } : f)) } : p);
 export const figurName = (sp) => (sp.art === 'tier' ? TIERE[sp.tier].label : sp.art === 'reiter' ? `${VOELKER[sp.volk].label} auf ${TIERE[sp.tier].label}` : VOELKER[sp.volk].label);
 
 export function normFigur(f0) {

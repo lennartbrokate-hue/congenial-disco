@@ -2,7 +2,7 @@
 
 Ein Programm im Browser, das **farbige Tabletop-Figuren zum Hinstellen** für den Bambu Lab P1S baut, dazu **Reiter, Tiere und Zubehör** (Würfeltürme, Gelände, Spielhilfen): Volk, Waffen, Rüstung und Farben wählen, Bambu-Studio-Projekt herunterladen, drucken, in die Base stecken. Die Figuren sind flach (3 mm dick) und haben vorn und hinten ein eigenes, farbiges Bild: kantig gezeichnet, mit kräftiger schwarzer Kontur und ohne dünne Linien.
 
-<p><img src="bilder/beispiele.png" width="100%" alt="Die 18 Vorlagen: Halbling, Zwerg, Goblin, Skelett, Ritterin, Totenmagier, Elf, Ork, Schwertwache, Kopfgeldjäger, Echse, Dämon, Barbar, Magier, Golem, Bannerträger, Troll und Minotaurus"></p>
+<p><img src="bilder/beispiele.png" width="100%" alt="Die 18 Vorlagen: Halbling, Zwerg, Goblin, Skelett, Ritterin, Totenmagier, Elf, Ork, Königswache, Kopfgeldjäger, Echse, Dämon, Barbar, Magier, Golem, Bannerträger, Troll und Minotaurus"></p>
 <p><img src="bilder/reiter_und_tiere.png" width="100%" alt="Neun Reiter und acht Tiere: Ritterin und Lanzenreiter zu Pferd, Todesreiter, Goblin auf Wolf, Ork auf Wildschwein, Zwerg auf Bär, Elf auf Hirsch, König auf Löwe, Goblin auf Riesenspinne, dazu Wolf, Pferd, Bär, Wildschwein, Hirsch, Löwe, Adler und Riesenspinne"></p>
 <p><img src="bilder/zubehoer.png" width="100%" alt="Die 16 Zubehörteile: drei Würfeltürme, Wappenbox, Würfelfass, Würfelarena, Würfelkerker, Mauern, Bäume, Deckung, Hügel, Flächen, Zustandsringe, Marschblock, Messschwert"></p>
 
@@ -40,6 +40,8 @@ Oben umschalten: **Figuren** oder **Zubehör**.
 - **Längliche Base** in den üblichen Größen für Reiter: 60 × 35, 75 × 42, 90 × 52, 105 × 70 und 120 × 92 mm.
 - **Zubehör im Generator:** alle 16 Teile aus dem Zubehör-Paket vom 22.12.2026, jetzt mit wählbaren Farben, Wappen, Namen, Größen und Stückzahlen. Farben und Stückzahlen ändern sich sofort, nur Wappen, Schrift und Größe werden neu gerechnet.
 - Links und Dateien aus Version 1.0 und 2.0 lassen sich weiter öffnen.
+
+Version 3.1 (23.12.2026): natürlichere Namen für Vorlagen und Völker, z. B. Elfenjäger, Kampfzwerg und Königswache.
 
 Version 2.0 (22.12.2026): alles neu gezeichnet im Stil „Klare Kontur“, keine dünnen Linien, Waffen liegen immer über Ohren und Hörnern, Pixel-Stil gestrichen.
 
