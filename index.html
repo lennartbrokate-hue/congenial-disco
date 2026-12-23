@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a2989">
 <title>Figurengenerator</title>
-<meta name="description" content="Flache Tabletop-Figuren mit Base selbst gestalten und als Druckdatei für den 3D-Drucker laden.">
+<meta name="description" content="Flache Tabletop-Figuren, Reiter, Tiere und Zubehör selbst gestalten und als Druckdatei für den 3D-Drucker laden.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a2989'/%3E%3Cpath d='M8 13a8 8 0 0 1 16 0v7l-3 4H11l-3-4z' fill='%23fff'/%3E%3Cpath d='M10 13h5v3h-5zM17 13h5v3h-5z' fill='%230a2989'/%3E%3Cpath d='M15.2 4.5h1.6V24h-1.6z' fill='%23ffb44a'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fira-sans@5.3.1/latin-400.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fira-sans@5.3.1/latin-500.css">
@@ -37,7 +37,10 @@
   <section class="buehne" aria-label="Ansicht">
     <div id="three"></div>
     <canvas id="flach" hidden></canvas>
-    <div class="umschalter" id="ansicht" role="group" aria-label="Ansicht wählen">
+    <div class="umschalter nur-zubehoer" id="ansichtZb" role="group" aria-label="Ansicht wählen">
+      <button data-v="bau" aria-pressed="true">Aufbau</button><button data-v="zplatte" aria-pressed="false">Platte</button>
+    </div>
+    <div class="umschalter nur-figuren" id="ansicht" role="group" aria-label="Ansicht wählen">
       <button data-v="figur" aria-pressed="true">Figur</button><button data-v="trupp" aria-pressed="false">Trupp</button><button data-v="flach" aria-pressed="false">Druckbild</button><button data-v="platte" aria-pressed="false">Platte</button>
     </div>
     <div class="buehne-werkzeug">
@@ -51,56 +54,66 @@
 
   <aside class="leiste">
     <div class="leiste-inhalt" id="inhalt">
-      <details class="step" id="st1" open><summary><span class="no">1</span><b>Figur</b><small data-sum="1"></small></summary>
+      <div class="seg bereich" id="bereich" role="group" aria-label="Bereich wählen"><button data-v="figuren">Figuren</button><button data-v="zubehoer">Zubehör</button></div>
+
+      <details class="step nur-figuren" id="st1" open><summary><span class="no"></span><b>Figur</b><small data-sum="1"></small></summary>
+        <div class="seg" id="art" role="group" aria-label="Art der Figur"></div>
         <p class="sublabel">Vorlagen</p>
         <div class="streifen" id="vorlagen"></div>
-        <p class="sublabel">Volk</p>
-        <div class="opts bild" id="volk"></div>
+        <div data-art="fuss reiter"><p class="sublabel">Volk</p>
+        <div class="opts bild" id="volk"></div></div>
         <div class="row">
-          <button class="btn quiet" id="btnWuerfel2"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h.01M15 15h.01M15 9h.01M9 15h.01"/></svg>Dieses Volk würfeln</button>
+          <button class="btn quiet" id="btnWuerfel2"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h.01M15 15h.01M15 9h.01M9 15h.01"/></svg><span id="wuerfelText">Dieses Volk würfeln</span></button>
           <button class="btn quiet" id="btnSpiegel" aria-pressed="false">Spiegeln</button>
         </div>
       </details>
 
-      <details class="step" id="st2"><summary><span class="no">2</span><b>Kopf</b><small data-sum="2"></small></summary>
+      <details class="step nur-figuren" id="stT" data-art="reiter tier"><summary><span class="no"></span><b id="tierTitel">Tier</b><small data-sum="T"></small></summary>
+        <div class="opts bild" id="tier"></div>
+        <p class="sublabel">Haltung</p><div class="opts bild drei" id="pose"></div>
+        <div data-nur="geschirr"><p class="sublabel">Geschirr</p><div class="opts bild" id="geschirr"></div></div>
+        <div id="deckeZeichen"><p class="sublabel">Zeichen auf der Decke</p><div class="opts bild fuenf" id="emblem2"></div></div>
+      </details>
+
+      <details class="step nur-figuren" id="st2" data-art="fuss reiter"><summary><span class="no"></span><b>Kopf</b><small data-sum="2"></small></summary>
         <p class="sublabel">Gesicht</p><div class="opts bild" id="gesicht"></div>
         <p class="sublabel">Kopfbedeckung</p><div class="opts bild" id="kopf"></div>
         <div data-nur="haar"><p class="sublabel">Haare</p><div class="opts bild" id="haar"></div></div>
         <div data-nur="bart"><p class="sublabel">Bart</p><div class="opts bild" id="bart"></div></div>
       </details>
 
-      <details class="step" id="st3"><summary><span class="no">3</span><b>Ausrüstung</b><small data-sum="3"></small></summary>
+      <details class="step nur-figuren" id="st3" data-art="fuss reiter"><summary><span class="no"></span><b>Ausrüstung</b><small data-sum="3"></small></summary>
         <p class="sublabel">Haltung</p><div class="opts bild drei" id="haltung"></div>
         <p class="sublabel">Waffe</p><div class="opts bild" id="waffe"></div>
         <p class="sublabel">Zweite Hand</p><div class="opts bild" id="neben"></div>
         <div data-nur="ruestung"><p class="sublabel">Kleidung und Rüstung</p><div class="opts bild drei" id="ruestung"></div></div>
         <p class="sublabel">Rücken</p><div class="opts bild drei" id="ruecken"></div>
-        <p class="sublabel">Zeichen auf Schild, Rock, Umhang und Banner</p><div class="opts bild fuenf" id="emblem"></div>
+        <p class="sublabel">Zeichen auf Schild, Rock, Umhang, Banner und Decke</p><div class="opts bild fuenf" id="emblem"></div>
         <p class="hint" id="passHinweis"></p>
       </details>
 
-      <details class="step" id="st4"><summary><span class="no">4</span><b>Farben</b><small data-sum="4"></small></summary>
+      <details class="step nur-figuren" id="st4"><summary><span class="no"></span><b>Farben</b><small data-sum="4"></small></summary>
         <p class="sublabel">Vier Filamente im AMS <small>antippen zum Ändern</small></p>
         <div class="faecher" id="faecher"></div>
         <div class="palette" id="palette" hidden></div>
         <p class="sublabel">Welche Farbe wofür</p>
         <div id="rollen"></div>
-        <button class="btn quiet small" id="btnFarbStandard">Standardfarben des Volks</button>
+        <button class="btn quiet small" id="btnFarbStandard">Standardfarben</button>
         <p class="hint">Alle Farben liegen in den ersten und letzten drei Schichten. Wie viele Figuren auf der Platte liegen, ändert an der Zahl der Farbwechsel nichts.</p>
       </details>
 
-      <details class="step" id="st5"><summary><span class="no">5</span><b>Größe und Base</b><small data-sum="5"></small></summary>
+      <details class="step nur-figuren" id="st5"><summary><span class="no"></span><b>Größe und Base</b><small data-sum="5"></small></summary>
         <p class="sublabel">Maßstab <small>gilt für den ganzen Trupp</small></p>
         <div class="seg" id="massstab"></div>
         <p class="hint" id="groesseHinweis"></p>
         <p class="sublabel">Boden der Base</p><div class="opts bild" id="boden"></div>
-        <p class="sublabel">Durchmesser der Base</p><div class="seg umbruch" id="groesse"></div>
+        <p class="sublabel">Größe der Base <small>in mm</small></p><div class="seg umbruch" id="groesse"></div>
         <p class="sublabel">Form der Base</p><div class="seg" id="form"></div>
         <label class="haken"><input type="checkbox" id="rand"> Farbiger Rand <small>zeigt, wer zusammengehört</small></label>
         <label class="field"><span>Schrift auf der Base <small>z. B. der Name der Spielfigur</small></span><input class="input" id="text" type="text" maxlength="24" autocomplete="off"></label>
       </details>
 
-      <details class="step" id="st6"><summary><span class="no">6</span><b>Trupp</b><small data-sum="6"></small></summary>
+      <details class="step nur-figuren" id="st6"><summary><span class="no"></span><b>Trupp</b><small data-sum="6"></small></summary>
         <div id="truppliste"></div>
         <div class="row">
           <button class="btn quiet" id="btnNeu">Neue Figur</button>
@@ -111,6 +124,31 @@
         <p class="hint" id="truppHinweis"></p>
         <label class="field"><span>Hersteller <small>wird unter die Base geprägt</small></span><input class="input" id="hersteller" type="text" maxlength="40" autocomplete="off"></label>
         <label class="field"><span>Charge <small>leer: Datum-P1S</small></span><input class="input" id="charge" type="text" maxlength="24" autocomplete="off"></label>
+      </details>
+
+      <details class="step nur-zubehoer" id="zs1" open><summary><span class="no"></span><b>Zubehör</b><small data-sum="z1"></small></summary>
+        <div id="zbListe"></div>
+      </details>
+
+      <details class="step nur-zubehoer" id="zs2"><summary><span class="no"></span><b>Farben</b><small data-sum="z2"></small></summary>
+        <div class="zbfarben" id="zbFarben"></div>
+        <div class="palette" id="zbPalette" hidden></div>
+        <div class="row luft">
+          <button class="btn quiet small" id="zbFigurFarben">Filamente der Figur nehmen</button>
+          <button class="btn quiet small" id="zbStandard">Standardfarben</button>
+        </div>
+        <p class="hint" id="zbFarbHinweis"></p>
+      </details>
+
+      <details class="step nur-zubehoer" id="zs3"><summary><span class="no"></span><b>Einstellungen</b><small data-sum="z3"></small></summary>
+        <div id="zbZeichenFeld"><p class="sublabel" id="zbZeichenLabel"></p><div class="opts bild fuenf" id="zbZeichen"></div></div>
+        <label class="field" id="zbTextFeld"><span><span id="zbTextLabel"></span> <small id="zbTextHilfe"></small></span><input class="input" id="zbText" type="text" autocomplete="off"></label>
+        <div id="zbGroesseFeld"><p class="sublabel" id="zbGroesseLabel"></p><div class="seg umbruch" id="zbGroesse"></div></div>
+        <div id="zbReihenFeld"><p class="sublabel">Reihen</p><div class="seg" id="zbReihen"></div></div>
+        <div id="zbLaengeFeld"><p class="sublabel">Länge <small>in mm</small></p><div class="seg" id="zbLaenge"></div></div>
+        <div id="zbStueckFeld"><p class="sublabel">Stückzahl</p><div id="zbStueck"></div></div>
+        <label class="field"><span>Hersteller <small>wird unter die Teile geprägt</small></span><input class="input" id="hersteller2" type="text" maxlength="40" autocomplete="off"></label>
+        <label class="field"><span>Charge <small>leer: Datum-P1S</small></span><input class="input" id="charge2" type="text" maxlength="24" autocomplete="off"></label>
       </details>
 
       <section id="ergebnis" class="ergebnis" hidden>

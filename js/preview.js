@@ -1,4 +1,4 @@
-// preview.js – 3D-Bühne (three.js): Figur auf ihrer Base, ganzer Trupp oder Druckplatte.
+// preview.js – 3D-Bühne (three.js): Figur auf ihrer Base, ganzer Trupp, Zubehör oder Druckplatte.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { anzeige } from './maler.js';
@@ -75,8 +75,8 @@ export class Buehne {
     o.position.set(x, y, 0);
     return o;
   }
-  bodenschatten(x, y, d) {
-    const g = new THREE.PlaneGeometry(d * 1.75, d * 1.75); this.geos.push(g);
+  bodenschatten(x, y, b, t = b) {
+    const g = new THREE.PlaneGeometry(b * 1.75, t * 1.75); this.geos.push(g);
     const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: this.schatten, transparent: true, depthWrite: false }));
     m.position.set(x, y, -0.05);
     return m;
@@ -87,23 +87,14 @@ export class Buehne {
     this.leeren();
     const F = erg.filamente.map((f) => f.color);
     if (art === 'platte') {
-      const n = erg.platten.length, spalten = Math.ceil(Math.sqrt(n)), abst = BETT + 26, geo = {};
-      erg.platten.forEach((pl, i) => {
-        const X = (i % spalten) * abst, Y = -Math.floor(i / spalten) * abst;
-        const bg = new THREE.BoxGeometry(BETT, BETT, 3); this.geos.push(bg);
-        const bett = new THREE.Mesh(bg, new THREE.MeshStandardMaterial({ color: 0x5f6a73, roughness: 1 })); bett.position.set(X + BETT / 2, Y + BETT / 2, -1.55); this.gruppe.add(bett);
+      const geo = {};
+      this.druckplatten(erg.platten, (pl, X, Y) => {
         for (const it of pl.items) {
           const o = new THREE.Group();
           for (const t of erg.teile[it.key]) { const g = (geo[it.key + '/' + t.slot] ||= this.geo(t)); o.add(new THREE.Mesh(g, this.stoff(F[t.slot - 1]))); }
           o.position.set(X + it.x, Y + it.y, 0); this.gruppe.add(o);
         }
-        if (pl.turm) {
-          const tg = new THREE.BoxGeometry(pl.turm.w, pl.turm.d, 3); this.geos.push(tg);
-          const t = new THREE.Mesh(tg, new THREE.MeshStandardMaterial({ color: 0xffb44a, transparent: true, opacity: 0.75 })); t.position.set(X + pl.turm.x + pl.turm.w / 2, Y + pl.turm.y + pl.turm.d / 2, 1.5); this.gruppe.add(t);
-        }
       });
-      const w = spalten * abst - 26, h = Math.ceil(n / spalten) * abst - 26;
-      this.kasten = { c: [w / 2, BETT - h / 2, 0], w, h: 4, t: h };
     } else {
       const wer = art === 'trupp' ? erg.figuren.flatMap((g) => Array.from({ length: g.anzahl }, (_, n) => ({ g, n }))) : [{ g: erg.figuren[Math.min(aktiv, erg.figuren.length - 1)], n: 0 }];
       // Aufstellung: große nach hinten, höchstens sechs in einer Reihe
@@ -111,12 +102,12 @@ export class Buehne {
       const jeReihe = wer.length <= 4 ? wer.length : Math.min(7, Math.ceil(Math.sqrt(wer.length * 2.1)));
       let y = 0, hoch = 0, breit = 0, vorige = 0;
       for (let i = 0; i < wer.length; i += jeReihe) {
-        const reihe = wer.slice(i, i + jeReihe), b = reihe.map((q) => Math.max(q.g.meta.D, q.g.meta.breite) + 5), W = b.reduce((s, v) => s + v, 0), D = Math.max(...reihe.map((q) => q.g.meta.D));
+        const reihe = wer.slice(i, i + jeReihe), b = reihe.map((q) => Math.max(q.g.meta.D, q.g.meta.breite) + 5), W = b.reduce((s, v) => s + v, 0), D = Math.max(...reihe.map((q) => q.g.meta.B));
         if (i) y += vorige / 2 + D / 2 + 20;
         let x = -W / 2;
         reihe.forEach((q, j) => {
           const s = q.g.sockel[Math.min(q.n, q.g.sockel.length - 1)];
-          this.gruppe.add(this.bodenschatten(x + b[j] / 2, y, q.g.meta.D));
+          this.gruppe.add(this.bodenschatten(x + b[j] / 2, y, q.g.meta.D, q.g.meta.B));
           this.gruppe.add(this.teil([...q.g.figur, ...s], F, x + b[j] / 2, y));
           x += b[j];
         });
@@ -124,6 +115,38 @@ export class Buehne {
       }
       this.kasten = { c: [0, y / 2, hoch * 0.46], w: Math.max(breit, 34), h: hoch, t: y + vorige };
     }
+    this.fertig(art, halten);
+  }
+  /** Druckplatten nebeneinander legen, Teile und Reinigungsturm darauf. */
+  druckplatten(platten, belege) {
+    const n = platten.length, spalten = Math.ceil(Math.sqrt(n)), abst = BETT + 26, w = spalten * abst - 26, h = Math.ceil(n / spalten) * abst - 26;
+    platten.forEach((pl, i) => {
+      const X = (i % spalten) * abst, Y = -Math.floor(i / spalten) * abst;
+      const bg = new THREE.BoxGeometry(BETT, BETT, 3); this.geos.push(bg);
+      const bett = new THREE.Mesh(bg, new THREE.MeshStandardMaterial({ color: 0x5f6a73, roughness: 1 })); bett.position.set(X + BETT / 2, Y + BETT / 2, -1.55); this.gruppe.add(bett);
+      belege(pl, X, Y);
+      if (pl.turm) {
+        const tg = new THREE.BoxGeometry(pl.turm.w, pl.turm.d, 3); this.geos.push(tg);
+        const t = new THREE.Mesh(tg, new THREE.MeshStandardMaterial({ color: 0xffb44a, transparent: true, opacity: 0.75 })); t.position.set(X + pl.turm.x + pl.turm.w / 2, Y + pl.turm.y + pl.turm.d / 2, 1.5); this.gruppe.add(t);
+      }
+    });
+    this.kasten = { c: [w / 2, BETT - h / 2, 0], w, h: 4, t: h };
+  }
+  /** Zubehör. z: Ergebnis aus dem Worker mit den Netzen (z.teile), farbe: Rolle -> Farbwert, art: 'bau' (aufgestellt) oder 'zplatte'. */
+  zeigeZubehoer(z, farbe, art, halten) {
+    this.leeren();
+    const geo = z.teile.map((t) => t.koerper.map((k) => [this.geo(k), k.rolle])), teil = (nr) => { const o = new THREE.Group(); for (const [g, r] of geo[nr]) o.add(new THREE.Mesh(g, this.stoff(farbe(r)))); return o; };
+    if (art === 'zplatte') this.druckplatten(z.platten, (pl, X, Y) => { for (const it of pl.items) { const o = teil(it.t); o.rotation.z = (it.dreh * Math.PI) / 180; o.position.set(X + it.x, Y + it.y, 0); this.gruppe.add(o); } });
+    else {
+      for (const [nr, m] of z.szene.teile) { const o = teil(nr); o.matrixAutoUpdate = false; o.matrix.fromArray(m); this.gruppe.add(o); }
+      for (const [x, y, b, t] of z.szene.stand) this.gruppe.add(this.bodenschatten(x, y, b, t));
+      const [x0, y0, z0, x1, y1, z1] = z.szene.kasten;
+      this.kasten = { c: [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2], w: x1 - x0, h: z1 - z0, t: y1 - y0, dir: { oben: [-0.12, -0.75, 1], schraeg: [-0.42, -1, 0.72], vorn: [-0.46, -1, 0.42] }[z.sicht] };
+    }
+    this.fertig(art, halten && this.zart === z.art); this.zart = z.art;
+  }
+  /** Nach dem Aufbauen: Kamera einpassen (oder halten) und zeichnen. */
+  fertig(art, halten) {
     if (!halten || this.sicht !== art) this.einpassen(art);
     else { const k = this.kasten, q = this.kastenAlt; if (q && Math.abs(k.h - q.h) + Math.abs(k.w - q.w) + Math.abs(k.t - q.t) > 4) this.einpassen(art, true); }
     this.sicht = art; this.kastenAlt = this.kasten;
@@ -136,7 +159,8 @@ export class Buehne {
     if (!k) return;
     const v = (this.kam.fov * Math.PI) / 360, a = this.kam.aspect, dir = new THREE.Vector3();
     if (richtungHalten) dir.copy(this.kam.position).sub(this.steuer.target).normalize();
-    else if (art === 'platte') dir.set(0, -0.42, 1).normalize();
+    else if (art === 'platte' || art === 'zplatte') dir.set(0, -0.42, 1).normalize();
+    else if (k.dir) dir.set(...k.dir).normalize();
     else dir.set(-0.34, -1, art === 'trupp' ? 0.5 : 0.2).normalize();
     // Abstand so, dass alle acht Ecken des Kastens ins Bild passen; oben bleibt Platz für die Umschalter
     const hoehe = this.el.clientHeight || 400, frei = hoehe < 460 ? 0.8 : 0.86, rechts = new THREE.Vector3(-dir.y, dir.x, 0).normalize(), hoch = new THREE.Vector3().crossVectors(dir, rechts);

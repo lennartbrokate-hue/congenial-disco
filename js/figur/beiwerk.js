@@ -90,6 +90,9 @@ export function inHand(sp, K, G) {
       const gy = top * s + 0.8; // Hände an den Griff
       G.rH[1] = gy + 3.4 * G.a; G.lH[1] = gy - 4.4 * G.a;
     } else if (G.schraeg) setze(w.teile(undefined, sp), G.schraeg[0], G.schraeg[1], G.wD, q, 51.4, 4);
+    else if (G.lanze) { // im Sattel eingelegt: die Hand fasst weit hinten, die Spitze reicht vor das Tier
+      const W = (G.lanze * Math.PI) / 180, v = 30 * q; setze(w.teile(54, sp), G.rH[0] - Math.sin(W) * v, G.rH[1] + Math.cos(W) * v, G.lanze, q, 48.4, 4);
+    } else if (G.reiter) setze(w.teile(w.lang ? 24 : w.schwer ? 15 : undefined, sp), G.rH[0], G.rH[1], G.wD, q, 48, 28);
     else {
       const H = G.rH, u = w.lang || G.stehend ? boden(H, G.wD) : undefined;
       setze(w.teile(sp.haltung === 'angriff' ? (w.lang ? Math.min(u, 34) : w.schwer ? 15 : undefined) : u, sp), H[0], H[1], G.wD, q, vorn ? 48.4 : 48, vorn ? 4 : 28);

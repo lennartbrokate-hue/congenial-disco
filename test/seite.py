@@ -48,5 +48,5 @@ def oeffnen(ctx, fehler, url=URL, leer=True):
 
 def fertig(page, timeout=60000):
     page.wait_for_timeout(200)
-    page.wait_for_function("() => window.__fg && window.__fg.erg && !window.__fg.rechnet && document.querySelector('#busy').hidden", timeout=timeout)
+    page.wait_for_function("() => window.__fg && (window.__fg.erg || window.__fg.zb.erg) && !window.__fg.rechnet && document.querySelector('#busy').hidden", timeout=timeout)
     page.wait_for_timeout(120)

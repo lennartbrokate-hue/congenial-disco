@@ -9,6 +9,8 @@ import { WAFFEN, NEBEN } from './waffen.js';
 import { kopfTeile } from './koepfe.js';
 import { koerper } from './koerper.js';
 import { ruecken, inHand } from './beiwerk.js';
+import { TIERE, baueTier } from './tiere.js';
+import { geschirr, anKopf, reiterBeine, reiterUmhang } from './reiter.js';
 
 /**
  * Körpermaße der Völker (Einheiten, ein Mensch ist 100 hoch). Die Rüstungen sind einmal am Menschen gezeichnet und
@@ -32,6 +34,10 @@ export const VOELKER = {
 };
 
 export const HALTUNGEN = { bereit: 'Bereit', angriff: 'Angriff', wache: 'Wache' };
+/** Arten: zu Fuß, auf einem Reittier oder ein Tier allein. */
+export const ARTEN = { fuss: 'Zu Fuß', reiter: 'Beritten', tier: 'Tier' };
+export { TIERE, POSEN } from './tiere.js';
+export { GESCHIRR } from './reiter.js';
 export { RUESTUNGEN } from './koerper.js';
 export { RUECKEN } from './beiwerk.js';
 /** Waffen, auf die sich die Haltung „Wache“ stützen kann. */
@@ -41,6 +47,11 @@ const PLANTBAR = new Set(['schwert', 'saebel', 'hackmesser', 'grossschwert', 'ax
 export function passend(sp0) {
   const sp = { ...sp0 }, hinweise = [];
   const w = WAFFEN[sp.waffe] || WAFFEN.keine, n = NEBEN[sp.neben] || NEBEN.keine;
+  if (sp.art === 'reiter') {
+    if (sp.haltung === 'wache') sp.haltung = 'bereit';
+    if (n.waffe || (n !== NEBEN.keine && (w.bogen || w.quer || (w.zwei && sp.haltung === 'angriff')))) { sp.neben = 'keine'; hinweise.push(n.waffe ? 'Im Sattel hält die zweite Hand die Zügel – eine zweite Waffe geht nur zu Fuß.' : 'Beide Hände sind an der Waffe – die zweite Hand bleibt frei von Schild und Gegenstand.'); }
+    return { sp, hinweise };
+  }
   if (sp.haltung === 'wache' && !PLANTBAR.has(sp.waffe)) { sp.haltung = 'bereit'; hinweise.push('Die Haltung „Wache“ stützt sich auf Schwert, Axt, Hammer oder Keule – mit dieser Waffe steht die Figur bereit.'); }
   if (n !== NEBEN.keine && (w.bogen || w.quer || sp.haltung === 'wache' || (w.zwei && sp.haltung === 'angriff'))) { sp.neben = 'keine'; hinweise.push('Beide Hände sind an der Waffe – die zweite Hand bleibt frei von Schild und Gegenstand.'); }
   if (VOELKER[sp.volk].stein) { sp.ruestung = 'stein'; sp.haar = 'glatze'; sp.bart = 'kein'; }
@@ -108,12 +119,23 @@ function haltung(sp, K) {
     const u = (G.quer * Math.PI) / 180, at = (d) => [G.mitte[0] - Math.sin(u) * d * q, G.mitte[1] + Math.cos(u) * d * q];
     G.rH = at(9); G.lH = at(-12); G.rE = ab(-1, 6.4, -15); G.lE = ab(1, 6.8, -16.4); G.rVorn = G.lVorn = true;
   }
+  if (sp.art === 'reiter') { // im Sattel: Waffe immer über dem Tier, freie Hand am Zügel
+    const auf = sp.haltung === 'angriff';
+    G.stehend = false; G.reiter = true;
+    if (n === NEBEN.keine && !w.bogen && !w.quer && !(w.zwei && auf)) setze('l', ab(1, 4.6, -16.4), ab(1, -4, -27));
+    if (w.bogen || w.quer || (w.zwei && auf) || sp.waffe === 'keine') { /* wie zu Fuß */ } else if (w.lang && auf && sp.waffe !== 'banner') { setze('r', ab(-1, 5.4, -16.6), ab(-1, -11, -22)); G.lanze = LANZE[sp.tier] ?? -100; G.wD = G.lanze; G.rVorn = true; } // Lanze eingelegt
+    else if (w.lang) { setze('r', ab(-1, 9.4, -15.6), ab(-1, 21, -9)); G.wD = 7; }
+    else if (!auf) { setze('r', ab(-1, 9.6, -14.4), ab(-1, 21, -4)); G.wD = w.schwer || w.gross ? 9 : 20; }
+    return G;
+  }
   if (sp.haltung === 'wache') {
     G.fL = 2.4 * weit; G.fR = 4.6 * weit; G.wache = K.sY - 14.6 * a;
     G.rH = [-3 * a, G.wache]; G.lH = [3 * a, G.wache - 5.4 * a]; G.rE = ab(-1, 7.2, -18.4); G.lE = ab(1, 7.2, -19); G.rVorn = G.lVorn = true; G.wD = 180;
   }
   return G;
 }
+/** Eingelegte Lanze (Grad gegen die Senkrechte): unter dem Kopf des Tiers hindurch, beim Wildschwein über ihn hinweg. */
+const LANZE = { pferd: -100, hirsch: -101, wolf: -107, baer: -117, loewe: -116, wildschwein: -83, spinne: -78 };
 /** Winkel gegen die Senkrechte, unter dem eine gesenkte Waffe gerade über dem Boden endet. */
 function senkrecht(id, y, q) {
   const L = Math.max(...WAFFEN[id].teile(0, {}).map((t) => kasten4(t.f)[3])) * q;
@@ -125,6 +147,8 @@ function senkrecht(id, y, q) {
  * Ergebnis: { teile, hoehe (Scheitel), kasten: [x0, y0, x1, y1], fuss: [x0, x1], hinweise }.
  */
 export function baueFigur(sp0) {
+  if (sp0.art === 'tier') return baueTierfigur(sp0);
+  if (sp0.art === 'reiter' && !VOELKER[sp0.volk].gross && TIERE[sp0.tier]?.reit) return baueReiter(sp0);
   const { sp, hinweise } = passend(sp0);
   const K = VOELKER[sp.volk] || VOELKER.mensch, G = haltung(sp, K), U = umrechnung(K, G);
   const hand = inHand(sp, K, G); // zuerst: „Wache“ passt die Hände an die Waffe an
@@ -149,4 +173,52 @@ export function baueFigur(sp0) {
 export function drehe(t, fn, s = 1) {
   const D = (ds) => (ds || []).map((d) => ({ ...d, f: fn(d.f), s: d.s ? d.s * s : 0 }));
   return { ...t, f: fn(t.f), b: D(t.b), v: D(t.v), h: D(t.h), g: D(t.g) };
+}
+
+const rahmen4 = (teile) => teile.map((t) => kasten4(t.f)).reduce((A, B) => [Math.min(A[0], B[0]), Math.min(A[1], B[1]), Math.max(A[2], B[2]), Math.max(A[3], B[3])]);
+/** Fertig machen: spiegeln und so auf die Base setzen, dass Füße und Gewicht über ihr liegen. */
+function aufstellen(teile, sp, hoehe, hinweise) {
+  teile = teile.filter((t) => t.f.a.length);
+  if (sp.gespiegelt) teile = teile.map((t) => drehe(t, spiegel, 1));
+  const f = teile.filter((t) => t.fuss).map((t) => kasten4(t.f)), x0 = Math.min(...f.map((b) => b[0])), x1 = Math.max(...f.map((b) => b[2])), K = rahmen4(teile), m = ((x0 + x1) / 2) * 0.6 + ((K[0] + K[2]) / 2) * 0.4;
+  teile = teile.map((t) => drehe(t, (g) => lage(g, -m, 0), 1));
+  return { teile, sp, hoehe, kasten: rahmen4(teile), fuss: [x0 - m, x1 - m], hinweise };
+}
+/** Tier mit Geschirr, vergrößert um q. */
+function tierMitGeschirr(sp, q, reiter) {
+  const T = baueTier(sp.tier, { pose: sp.pose, reiter }), extra = geschirr(sp.tier, T, { geschirr: sp.geschirr, emblem: sp.emblem, reiter, sitz0: T.sitz0, umhang: reiter && sp.ruecken === 'umhang' && !sp.gespiegelt });
+  const teile = [...T.teile, ...extra.filter((e) => e.f)];
+  if (T.A) anKopf(teile, extra, T.A);
+  return { ...T, teile: q === 1 ? teile : teile.map((t) => drehe(t, (f) => lage(f, 0, 0, 0, q), q)), sitz: T.sitz && T.sitz.map((v) => v * q) };
+}
+/** Tier allein: wildes Tier oder Begleiter. */
+function baueTierfigur(sp0) {
+  const sp = { ...sp0 }, id = TIERE[sp.tier] ? sp.tier : 'wolf';
+  sp.tier = id;
+  const T = tierMitGeschirr(sp, 1, false);
+  return aufstellen(T.teile, sp, Math.max(...T.teile.map((t) => kasten4(t.f)[3])), []);
+}
+/** Größe des Reittiers: wächst mit dem Volk; kleine Tiere sind als Reittier größer als in der Wildnis. */
+const REITGROESSE = { pferd: 1, hirsch: 1.04, baer: 1.12, loewe: 1.26, wolf: 1.32, wildschwein: 1.26, spinne: 1.24 };
+export const reitgroesse = (volk, tier) => Math.max(0.8, (VOELKER[volk].h / 107) ** 0.5) * REITGROESSE[tier];
+
+/** Reiter: Oberkörper wie zu Fuß, aber im Sattel; Beine an den Flanken. */
+function baueReiter(sp0) {
+  const { sp, hinweise } = passend(sp0), K = VOELKER[sp.volk], q = reitgroesse(sp.volk, sp.tier), T = tierMitGeschirr(sp, q, true), G = haltung(sp, K), U = umrechnung(K, G);
+  const w = WAFFEN[sp.waffe] || WAFFEN.keine, hand = inHand(sp, K, G);
+  // vom stehenden Körper bleiben Rumpf, Arme, Gürtel und Hals – Beine und Röcke haben vorn und hinten dieselbe Lage unter 19,5
+  let R = [...koerper(sp, K, G, U).filter((t) => !(t.fuss || (t.z === t.zb && t.z < 19.5))), ...hand];
+  if (sp.ruecken === 'umhang') R.push(...reiterUmhang(sp, K, U.Y, Math.max(K.x[3], (K.sX + 5 * K.arm) / 22.4)));
+  else R.push(...ruecken({ ...sp }, { ...K, schwanz: null }, G, U));
+  const zu = K.vorn ? 14 : 0;
+  for (const t of kopfTeile(sp)) {
+    if (t.wind && w.bogen && sp.ruecken === 'koecher') continue;
+    R.push({ ...drehe(t, (f) => lage(t.wind ? spiegel(f) : f, 0, K.kY, 0, K.kS), K.kS), z: t.z > 30 ? t.z + zu : t.z }); // Haar weht nach hinten
+  }
+  if (w.bogen) R = R.map((t) => drehe(t, spiegel, 1)); // Schütze zielt über die Kruppe nach hinten
+  // auf den Sattel setzen: Hüfte auf die Sitzfläche, beim Aufbäumen leicht mit nach hinten geneigt
+  const [sx, sy] = T.sitz, hy = K.y[1], neig = T.kipp * 0.3, hoch = 2.5 * q, S = (f) => lage(lage(f, 0, -hy), sx, sy + hoch, neig);
+  R = R.map((t) => ({ ...drehe(t, S, 1), zb: t.zb < 19 ? t.zb - 30 : t.zb })); // was vor dem Reiter ist, liegt von hinten gesehen hinter dem Tier
+  const B = reiterBeine(sp, K, sx, sy + hoch, TIERE[sp.tier].vorn).map((t) => (T.kipp ? drehe(t, (f) => lage(lage(f, -sx, -sy - hoch), sx, sy + hoch, T.kipp * 0.7), 1) : t));
+  return aufstellen([...T.teile, ...B, ...R], sp, sy + hoch + K.h - hy, hinweise);
 }

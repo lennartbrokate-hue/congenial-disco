@@ -4,12 +4,16 @@ Wünsche und offene Punkte. Neue Wünsche aus dem Chat hier und im Wissensspeich
 
 ## Für die nächste Version
 
-1. **Tiere mit aufnehmen** (Lennart, 22.12.2026) – beides: als eigene Figuren (wilde Tiere, Begleiter) und als Reittiere mit Reiter.
-   - *Noch offen:* Welche Tiere?
-   - *Vorschlag von Claude, noch nicht abgesprochen:* mit Wolf, Bär, Wildschwein, Pferd, Adler und Riesenspinne anfangen. Von der Seite gezeichnet erkennt man sie am besten, und die Rückseite ist dann dasselbe Bild gespiegelt. Reiter: Das Tier steht seitlich, der Oberkörper des Reiters ist zum Betrachter gedreht, dazu ein Bein an der Flanke. So lassen sich Köpfe, Waffen und Rüstungen der Völker weiterverwenden, und jedes Volk kann auf jedem Reittier sitzen. Fertige Vorlagen z. B. Ritterin auf Pferd, Goblin auf Wolf, Ork auf Wildschwein, Zwerg auf Bär – allgemeine Fantasy, nichts aus einem Spiel nachzeichnen.
-   - *Was dafür nötig ist:* ein eigener Bauplan ohne Hände, Waffen und Rüstungen der Völker, dafür mit Haltung, Fellfarben und z. B. Sattel oder Halsband; eine ovale oder längliche Base (z. B. 60 × 35 mm), die gibt es noch nicht. Die Mindestmaße gelten genauso, also keine dünnen Beine und Schwänze.
+Noch keine neuen Wünsche. Dazu kommen die Ergebnisse des Probedrucks (unten, Punkt 1).
 
-Dazu kommen die Ergebnisse des Probedrucks (unten, Punkt 1).
+## Umgesetzt in 3.0 (23.12.2026)
+
+1. **Tiere mit aufnehmen** (Lennart, 22.12.2026: „Beides“) – als eigene Figuren und als Reittiere mit Reiter.
+   - Acht Tiere: Pferd, Wolf, Bär, Wildschwein, Hirsch, Löwe, Riesenspinne und Adler (der Adler nur als eigene Figur). Drei Haltungen, fünfmal Geschirr. Die Auswahl der Tiere hat Claude getroffen.
+   - Jedes der neun kleinen Völker sitzt auf jedem Reittier; Troll, Minotaurus und Golem gehen nur zu Fuß. Im Sattel gibt es keine zweite Waffe und keine Haltung „Wache“.
+   - Das Tier steht seitlich, der Oberkörper des Reiters schaut nach vorn. So passen Köpfe, Waffen und Rüstungen unverändert.
+   - Neue längliche Base: 60 × 35, 75 × 42, 90 × 52, 105 × 70 und 120 × 92 mm.
+2. **Zubehör in den Generator** (Lennart, 23.12.2026: „Füge dies auch dort im Generator hinzu mit wählbaren Farben etc.“) – alle 16 Teile aus dem Paket vom 22.12.2026 (Wissensspeicher 22) im neuen Bereich „Zubehör“. Wählbar sind alle Farben, W20 oder Wappen auf Bannern und Deckeln, Namen auf Wappenbox, Taverne und Kerker, Größe der Ringe, Maße des Marschblocks und die Stückzahl jedes Teils. „Filamente der Figur nehmen“ übernimmt die vier Spulen der Figur.
 
 ## Umgesetzt in 2.0 (22.12.2026)
 
@@ -28,9 +32,9 @@ Dazu ohne eigenen Wunsch: beide Augen bleiben unter jeder Frisur und Kopfbedecku
 - Übliche Tabletop-Größen, dazu größere Figuren; vereinfachte Darstellung, damit es gut druckbar bleibt.
 - Farbige Rückansicht.
 
-## Offen (Stand 22.12.2026)
+## Offen (Stand 23.12.2026)
 
-1. **Probedruck und Bambu Studio:** `Figuren_Probeplatte_2.0_32mm.3mf` aus dem Chat vom 22.12.2026 öffnen, slicen und drucken – Ritterin, Ork, Skelett und Goblin mit den vier Filamenten der Stadtkarten (Schwarz, Weiß, Marineblau, Grün). Prüfen: Sitz im Schlitz (Spiel 0,2 mm, Klemmrippen 0,3 mm), Standfestigkeit, Deckkraft von Weiß auf dem schwarzen Kern (0,6 mm), ob kleine Teile in der ersten Schicht haften (Augen, Hauer, Hände), Lesbarkeit von Name und Unterseite. Danach die Werte in `js/params.js` (`DRUCK`), die Mindestmaße in `js/umriss.js` (`minBreite`, `minFleck`) und die Zeitformel in `js/export.js` (`FLUSS`, `TEIL_S`) anpassen.
+1. **Probedruck und Bambu Studio:** `Probeplatte_3.0.3mf` aus dem Chat vom 23.12.2026 öffnen, slicen und drucken. Sie ersetzt die Probeplatte 2.0 und die Zubehör-Probeplatte: Ritterin zu Fuß und zu Pferd, Ork, zwei Strebepfeiler und zwei Zustandsringe mit den vier Filamenten der Stadtkarten (Schwarz, Weiß, Marineblau, Grün); neu bauen mit `test/probeplatte.mjs`. Prüfen: Sitz im Schlitz (Spiel 0,2 mm, Klemmrippen 0,3 mm), auch auf der länglichen Base; Kreuzsteckung der Strebepfeiler; Ring um die 32-mm-Base; Standfestigkeit; Deckkraft von Weiß auf dem schwarzen Kern (0,6 mm); ob kleine Teile in der ersten Schicht haften (Augen, Hauer, Hände); Lesbarkeit der Unterseite. Danach die Werte in `js/params.js` (`DRUCK`) und `js/zubehoer/bau.js` (`SPIEL`), die Mindestmaße in `js/umriss.js` (`minBreite`, `minFleck`) und die Zeiten in `js/export.js` (`FLUSS`, `TEIL_S`) und `js/zubehoer/bauen.js` (`RICHT`) anpassen.
 2. **Mindestmaße der Untersetzer:** Ändern sie sich nach Finns Testdruck (Wissensspeicher 09), hier nachziehen.
 3. **Echtes Handy:** Seite auf iPhone (Safari) und Android (Chrome) ausprobieren.
 4. **Spielzeug-Frage** vor einem Verkauf klären (Wissensspeicher 03 und 15).
@@ -42,9 +46,9 @@ Dazu ohne eigenen Wunsch: beide Augen bleiben unter jeder Frisur und Kopfbedecku
 ## Ideen
 
 - **Mehr Völker und Berufe:** Zentaur, Drache als große Figur, Untote mit Rüstung, Stadtwache, Händlerin, Pirat.
-- **Geländeteile im selben Stil:** Bäume, Mauern, Fässer, Truhen, Torbogen – flach zum Hinstellen.
-- **Spielhilfen:** Zustands-Ringe für die Base, Lebenspunkte als kleine Marken, Aufbewahrungsschiene für einen ganzen Trupp.
+- **Mehr Tiere:** Greif, Drache zum Reiten, Hund, Kamel, Raben als kleine Begleiter auf der Base der Figur.
+- **Mehr Zubehör:** Figurenkassette für einen ganzen Trupp, Häuser und Dächer für den Mauer-Baukasten, Zielmarker mit Nummern, Lebenspunkte- und Rundenzähler, Schablonen für Kreise und Kegel, Spielleiterschirm (Wissensspeicher 22).
 - **Spielfiguren-Set** mit gleichen Umrissen in sechs Farben, z. B. für Brettspiele – erst nach der Spielzeug-Frage.
-- **Eigenes Zeichen** als Bild (SVG) für Schild und Banner – nur mit Hinweis auf fremde Rechte.
+- **Eigenes Zeichen** als Bild (SVG) für Schild, Banner und Deckel – nur mit Hinweis auf fremde Rechte.
 - **Magnet-Tasche** in der Unterseite der Base (z. B. 5 × 2 mm); Magnete sind bei Spielzeug heikel, deshalb erst nach der Spielzeug-Frage.
 - **Aufnahme in den Generator 3D-Shop** (Liste `quellcode/gemeinsam/produkte.js`) und ggf. Kundenversion (Wissensspeicher 13, 14). Aufbau und Gestaltung der Seite sind schon darauf ausgelegt.

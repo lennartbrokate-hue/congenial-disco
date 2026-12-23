@@ -8,7 +8,7 @@ import { BED, EXCLUDE, TOWER, fixDegenerates, layerFilaments, swapEstimate, flus
 import { baueFigur } from './figur/figur.js';
 import { umriss, flaechen, konturBreite } from './umriss.js';
 import { baueBase } from './base.js';
-import { DRUCK, FUSS_FREI, normalize, mmJeEinheit, dicke, baseGroesse, maxSteg, farbeVon, standardCharge, VERSION } from './params.js';
+import { DRUCK, FUSS_FREI, normalize, mmJeEinheit, dicke, baseGroesse, baseBreite, baseName, maxSteg, farbeVon, standardCharge, VERSION } from './params.js';
 
 const hash = (s) => { let h = 7; for (const c of s) h = (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0; return h || 1; };
 
@@ -32,7 +32,7 @@ export function baueKoerper(f, massstab, T) {
   const b = G.bounds2(Z.sil), stand = 2 * Math.max(Math.abs(Z.fig.fuss[0]), Z.fig.fuss[1]) * Z.k;
   const D = baseGroesse(f, massstab, T), platz = maxSteg(f.base.form, D, T);
   const steg = Math.max(6, Math.min(stand, platz));
-  if (stand > platz + FUSS_FREI) hinweise.push(`Die Figur steht breiter als der Schlitz einer ${D}-mm-Base – die Füße ragen seitlich etwas über den Fels.`);
+  if (stand > platz + FUSS_FREI) hinweise.push(`Die Figur steht breiter als der Schlitz der Base (${baseName(f.base.form, D)}) – die Füße ragen seitlich etwas über den Fels.`);
   const tief = T + DRUCK.huegel - DRUCK.boden - 0.2, c = 0.6, h = steg / 2;
   const fuss = G.poly2([[[-h, 0.8], [-h, -tief + c], [-h + c, -tief], [h - c, -tief], [h, -tief + c], [h, 0.8]]]);
   // Der Steg braucht über seine ganze Länge Verbindung zur Figur: Lücken zwischen den Füßen bis 0,8 mm Höhe füllen
@@ -54,7 +54,7 @@ const flaeche = (p) => { let a = 0; for (let i = 0; i < p.length; i++) { const q
 /** Base einer Figur als Druckteile. text: Schrift (Name, Nummer). */
 export function baueSockel(f, K, T, text, unten) {
   const r = f.farben.rollen, b = f.base;
-  const B = baueBase({ form: b.form, D: K.D, T, steg: K.steg, boden: b.boden, rand: b.rand, text, unten, saat: hash(f.name + f.sp.volk + b.boden + K.D) });
+  const B = baueBase({ form: b.form, D: K.D, T, steg: K.steg, boden: b.boden, rand: b.rand, text, unten, saat: hash(f.name + (f.sp.art === 'tier' ? f.sp.tier : f.sp.volk) + b.boden + K.D) });
   const lava = b.boden === 'lava', E = DRUCK.farbtiefe, H = B.hoehe, je = new Map();
   const dazu = (slot, mesh, ranges) => { if (mesh.isEmpty()) return; if (!je.has(slot)) je.set(slot, { slot, meshes: [], ranges: [] }); const q = je.get(slot); q.meshes.push(mesh); q.ranges.push(...ranges); };
   dazu(r.sockel, B.koerper, [[0, H]]);
@@ -157,7 +157,7 @@ export function buildModel(p0, onStep = () => {}, merker = null) {
       const S0 = sockel[0], schnitt = S0.teile.map((t) => G.inter3(steht, t.mesh));
       r = {
         figur: fertig(K.teile), sockel: sockel.map((s) => ({ text: s.text, teile: fertig(s.teile), hinweise: s.B.hinweise })), oben: S0.B.oben, passt: schnitt.reduce((s, m) => s + G.vol3(G.diff3(m, S0.B.rippen)), 0), klemm: schnitt.reduce((s, m) => s + G.vol3(m), 0),
-        meta: { D: K.D, steg: K.steg, tief: K.tief, breite: K.breite, hoehe: K.hoehe, scheitel: K.scheitel, kontur: K.kontur, stuecke: K.stuecke }, hinweise: K.hinweise,
+        meta: { D: K.D, B: baseBreite(f.base.form, K.D), form: f.base.form, steg: K.steg, tief: K.tief, breite: K.breite, hoehe: K.hoehe, scheitel: K.scheitel, kontur: K.kontur, stuecke: K.stuecke }, hinweise: K.hinweise,
       };
       G.freeAll();
       if (merker) { if (merker.size > 60) merker.clear(); merker.set(key, r); }
@@ -184,7 +184,7 @@ export function buildModel(p0, onStep = () => {}, merker = null) {
         const s = g.sockel[Math.min(n, g.sockel.length - 1)];
         items.push({ art: 'figur', name: `${g.f.name}${g.f.anzahl > 1 ? ` ${n + 1}` : ''}`, fig: g.nr, teile: fig, ...groesse(fig) });
         const so = zusammen(s.teile.map((t) => ({ ...t, slot: slotVon(g, t.slot) })), false);
-        items.push({ art: 'base', name: `Base ${g.meta.D} mm${s.text ? ` „${s.text}“` : ''}`, fig: g.nr, teile: so, ...groesse(so) });
+        items.push({ art: 'base', name: `Base ${baseName(g.f.base.form, g.meta.D)}${s.text ? ` „${s.text}“` : ''}`, fig: g.nr, teile: so, ...groesse(so) });
       }
     }
     const lagen = layerFilaments(items.flatMap((it) => it.teile)), nUsed = gr.ids.size, w = swapEstimate(lagen, flush, filamente.length);

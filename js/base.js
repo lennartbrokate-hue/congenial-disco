@@ -6,7 +6,7 @@
 // eine Base kostet keinen einzigen zusätzlichen Farbwechsel.
 import * as G from './lib/geo.js';
 import { textStraight, textArc } from './lib/text.js';
-import { DRUCK } from './params.js';
+import { DRUCK, baseBreite, baseName } from './params.js';
 
 // Mindestmaße wie bei den Figuren (umriss.js): Farbflächen ab 1,0 mm Breite und 3 mm², Fugen, Halme und Risse zwei volle Bahnen breit
 const MIN = 1, FLECK = 3, FUGE = 1.05;
@@ -17,7 +17,11 @@ export function rng(a) {
   return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 
-const vieleck = (form, r) => {
+const ellipse = (a, b) => G.poly2([Array.from({ length: 120 }, (_, i) => [a * Math.cos((i * Math.PI) / 60), b * Math.sin((i * Math.PI) / 60)])]);
+/** Grundform mit Radius r; länglich: Ellipse, q = Tiefe zu Länge, d = Abstand zur Außenkante. */
+const vieleck = (form, r, q = 1, d = 0) => {
+  if (form === 'oval') return ellipse(r - d, r * q - d);
+  r -= d;
   if (form === 'sechseck') return G.poly2([Array.from({ length: 6 }, (_, i) => { const w = ((i * 60) * Math.PI) / 180; return [(r / 0.93) * Math.cos(w), (r / 0.93) * Math.sin(w)]; })]);
   if (form === 'eckig') { const c = Math.min(2, r * 0.12); return G.offset2(G.rect2(2 * (r - c), 2 * (r - c)), c, 'Round', 24); }
   return G.circle2(r, Math.max(64, Math.ceil(r * 7)));
@@ -62,7 +66,7 @@ function pflaster(R, zelle, f, zuf) {
  * Bodenmuster innerhalb der Fläche feld: { farbe: Fläche in Bodenfarbe }. Alles andere bleibt Grundfarbe der Base.
  * frei: Fläche, in der keine einzelnen Zeichen stehen sollen (Fels, Schrift).
  */
-function boden(art, feld, R, frei, zuf) {
+function boden(art, feld, R, frei, zuf, q = 1) {
   const s = Math.max(1, Math.min(1.7, R / 15));
   const linien = (cs) => G.diff2(feld, G.poly2(cs, 'NonZero'));
   if (art === 'glatt') return feld;
@@ -92,9 +96,9 @@ function boden(art, feld, R, frei, zuf) {
   }
   // Wiese und Erde: einzelne Zeichen locker verteilt
   const cs = [], orte = [];
-  const platz = (x, y, r) => Math.hypot(x, y) < R - r - 0.6 && orte.every((o) => Math.hypot(o[0] - x, o[1] - y) > r + o[2]) && G.inter2(G.circle2(r * 0.8, 12, x, y), frei).isEmpty();
-  for (let v = 0; v < 500 && orte.length < 26 * s; v++) {
-    const a = zuf() * 2 * Math.PI, d = Math.sqrt(zuf()) * R, x = d * Math.cos(a), y = d * Math.sin(a), r = (art === 'wiese' ? 1.75 : 2.1) * s;
+  const platz = (x, y, r) => Math.hypot(x / (R - r - 0.6), y / (R * q - r - 0.6)) < 1 && orte.every((o) => Math.hypot(o[0] - x, o[1] - y) > r + o[2]) && G.inter2(G.circle2(r * 0.8, 12, x, y), frei).isEmpty();
+  for (let v = 0; v < 500 && orte.length < 26 * s * (q < 1 ? 0.5 + q * 0.5 : 1); v++) {
+    const a = zuf() * 2 * Math.PI, d = Math.sqrt(zuf()) * R, x = d * Math.cos(a), y = d * Math.sin(a) * q, r = (art === 'wiese' ? 1.75 : 2.1) * s;
     if (!platz(x, y, r)) continue;
     orte.push([x, y, r]);
     if (art === 'wiese') { // Büschel aus zwei Halmen
@@ -114,11 +118,11 @@ function boden(art, feld, R, frei, zuf) {
  * Ergebnis: { koerper, boden, rand, huegel (Manifold), hoehe, hinweise, schlitz } – Farben ordnet model.js zu.
  */
 export function baueBase(o) {
-  const { form, D, T } = o, H = T, E = DRUCK.farbtiefe, R = D / 2, Rt = R - 1.2, zuf = rng(o.saat || 1);
+  const { form, D, T } = o, H = T, E = DRUCK.farbtiefe, R = D / 2, Rt = R - 1.2, zuf = rng(o.saat || 1), oval = form === 'oval', q = oval ? baseBreite(form, D) / D : 1, Rb = R * q - 1.2; // Rb: halbe Tiefe der Oberseite
   const hinweise = [], zE = H - E, zH = H + DRUCK.huegel;
   // Außenform: nach oben 1,2 mm schmaler (schräge Kante, kein Überhang), unten eine kleine Fase gegen den Elefantenfuß
-  const aussen = G.track(vieleck(form, R).extrude(G.zUnits(H), 0, 0, [Rt / R, Rt / R]));
-  const oben = vieleck(form, Rt);
+  const aussen = G.track(vieleck(form, R, q).extrude(G.zUnits(H), 0, 0, [Rt / R, oval ? Rb / (R * q) : Rt / R]));
+  const oben = oval ? vieleck(form, R, q, 1.2) : vieleck(form, Rt);
   // Steckschlitz mit zwei Klemmrippen hinten, oben als Einführhilfe etwas weiter
   const L = o.steg + 2 * DRUCK.spiel, B = T + 2 * DRUCK.spiel;
   const loch = G.rect2(L, B), rippen = G.union2([-1, 1].map((s) => G.rect2(1, DRUCK.rippe + 0.4, s * L * 0.28, B / 2 - DRUCK.rippe / 2 + 0.2)));
@@ -140,11 +144,11 @@ export function baueBase(o) {
     // Ab 4,6 mm Höhe sind die Striche 1,0 mm breit; unter 3,4 mm würden sie schmaler als 0,8 mm.
     const satz = [], gross = D >= 60 ? 6 : D >= 40 ? 5.2 : D >= 32 ? 4.6 : 3.8; for (const luft of [0.62, 0.42, 0.22]) for (let cap = gross; cap >= 3.39; cap -= 0.2) satz.push([cap, luft]);
     for (const [cap, luft] of satz) {
-      const rm = platzR - (o.rand ? 1.9 : 0.9) - cap / 2;
+      const rm = oval ? B / 2 + 2.3 + cap / 2 : platzR - (o.rand ? 1.9 : 0.9) - cap / 2; // länglich: gleich vor dem Fels, dort ist am meisten Platz
       const t = form === 'rund' ? textArc(txt, 'fira-xb', cap, rm, -90, true, luft) : textStraight(txt, 'fira-xb', cap, 0, -rm, luft);
       // rund: nur so weit herum, dass die Buchstaben vor dem Fels bleiben
       const ri = rm - cap / 2, w = Math.acos(Math.min(1, (B / 2 + 2.1) / ri)) * (180 / Math.PI);
-      const passt = form === 'rund' ? t.angle / 2 < w : ri > B / 2 + 2.1 && t.width < (form === 'sechseck' ? Rt * 1.05 : Rt * 1.75);
+      const passt = oval ? rm + cap / 2 < Rb - (o.rand ? 1.9 : 0.9) && t.width / 2 + 1.5 < (Rt - (o.rand ? 1.9 : 0.9)) * Math.sqrt(1 - ((rm + cap / 2) / (Rb - (o.rand ? 1.9 : 0.9))) ** 2) : form === 'rund' ? t.angle / 2 < w : ri > B / 2 + 2.1 && t.width < (form === 'sechseck' ? Rt * 1.05 : Rt * 1.75);
       if (!passt) continue;
       if (t.missing && t.missing.length) hinweise.push(`Diese Zeichen gibt es in der Schrift nicht: ${t.missing.join(' ')}`);
       schrift = G.opened(G.offset2(t.cs, cap < 5 ? 0.08 : 0.04, 'Round', 10), 0.5, 10);
@@ -155,14 +159,14 @@ export function baueBase(o) {
       } else band = G.inter2(G.rect2(t.width + 3, cap + 1.6, 0, -rm), oben);
       break;
     }
-    if (!schrift) hinweise.push(`„${txt}“ ist für eine ${D}-mm-Base zu lang und entfällt – kürzer schreiben oder eine größere Base wählen.`);
+    if (!schrift) hinweise.push(`„${txt}“ ist für eine Base mit ${baseName(form, D)} zu lang und entfällt – kürzer schreiben oder eine größere Base wählen.`);
   }
   // Farbflächen der Oberseite
   const innen = G.offset2(oben, o.rand ? -1.4 : -FUGE, 'Round', 48);
   let feld = o.rand ? G.offset2(innen, -FUGE, 'Round', 48) : innen;
   if (schrift) feld = G.diff2(feld, band);
   const frei = G.union2([G.offset2(felsU, FUGE, 'Round', 12), band]);
-  let muster = boden(o.boden, feld, Rt, frei, zuf);
+  let muster = boden(o.boden, feld, Rt, frei, zuf, oval ? Rb / Rt : 1);
   muster = G.clean2(G.opened(muster, MIN, 10), FLECK);
   const bodenK = G.diff3(G.slab(muster, zE, H), schlitz);
   // Randring bis an die schräge Außenkante; aus dem Körper wird derselbe Bereich großzügig weggeschnitten (keine Haut stehen lassen)
@@ -173,7 +177,14 @@ export function baueBase(o) {
   // Unterseite: Hersteller im Bogen, Charge in der Mitte – gespiegelt, damit man sie von unten lesen kann
   let gravur = G.empty2();
   const u = o.unten || {};
-  if (u.hersteller || u.charge) {
+  if (oval && (u.hersteller || u.charge)) { // länglich: gerade Zeilen, Hersteller an Leerzeichen umbrochen
+    const zeilen = [...(u.hersteller || '').split(/\s+/).reduce((L, w) => { const l = L[L.length - 1]; if (l && (l + ' ' + w).length <= D / 3.4) L[L.length - 1] = l + ' ' + w; else if (w) L.push(w); return L; }, []), u.charge].filter(Boolean), n = zeilen.length;
+    for (let cap = 4.2; cap >= 2.4; cap -= 0.1) {
+      const ts = zeilen.map((z, i) => ({ y: ((n - 1) / 2 - i) * cap * 1.5, ...textStraight(z, 'fira-xb', cap, 0, ((n - 1) / 2 - i) * cap * 1.5, 0.2) }));
+      if (ts.some((t) => ((t.width / 2) / (R - 1.6)) ** 2 + ((Math.abs(t.y) + cap / 2) / (R * q - 1.6)) ** 2 > 1)) continue;
+      gravur = G.mirrorX2(G.union2(ts.map((t) => t.cs))); break;
+    }
+  } else if (u.hersteller || u.charge) {
     const teile = [], rU = form === 'rund' ? R : R * 0.94;
     let innenR = rU - 1;
     if (u.hersteller) for (let cap = D >= 50 ? 4 : 3.4; cap >= 2.4; cap -= 0.1) {
@@ -191,7 +202,7 @@ export function baueBase(o) {
     }
     if (teile.length) gravur = G.mirrorX2(G.union2(teile));
   }
-  const fase = G.diff2(vieleck(form, R + 2), vieleck(form, R - 0.3));
+  const fase = oval ? G.diff2(vieleck(form, R, q, -2), vieleck(form, R, q, 0.3)) : G.diff2(vieleck(form, R + 2), vieleck(form, R - 0.3));
   const koerper = G.diff3(aussen, G.union3([schlitz, bodenK, randK, ...weg, G.slab(gravur, 0, DRUCK.gravur), G.slab(fase, 0, 0.2)]));
   return { koerper, boden: bodenK, rand: randK, huegel, hoehe: H, oben: zH, tiefe: zH - DRUCK.boden, hinweise, schrift: !!schrift, rippen: G.slab(rippen, 0, zH) };
 }

@@ -75,7 +75,13 @@ button { cursor: pointer; touch-action: manipulation; }
 .step { border-bottom: 1px solid var(--line-2); }
 .step > summary { display: flex; align-items: center; gap: 10px; min-height: 54px; cursor: pointer; list-style: none; }
 .step > summary::-webkit-details-marker { display: none; }
-.step > summary .no { font: 400 21px/1 var(--display); color: var(--marine); width: 20px; }
+.leiste-inhalt { counter-reset: schritt; }
+.step > summary .no { font: 400 21px/1 var(--display); color: var(--marine); width: 20px; counter-increment: schritt; }
+.step > summary .no::before { content: counter(schritt); }
+body[data-bereich="zubehoer"] .nur-figuren, body:not([data-bereich="zubehoer"]) .nur-zubehoer { display: none; }
+.bereich { margin: 10px 0 4px; }
+.seg.bereich button { min-height: 46px; font-weight: 600; font-size: 16px; }
+.seg.bereich button[aria-pressed="true"] { background: var(--marine); color: #fff; }
 .step > summary b { font: 600 17px/1.25 var(--font); }
 .step > summary small { margin-left: auto; max-width: 56%; font-size: 13px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .step > summary::after { content: ""; flex: none; width: 9px; height: 9px; margin: -4px 4px 0 2px; border: solid var(--ink-3); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .15s; }
@@ -98,9 +104,12 @@ button { cursor: pointer; touch-action: manipulation; }
 .opt[aria-pressed="true"] { border-color: var(--marine); background: var(--marine-t); color: var(--marine); box-shadow: inset 0 0 0 1px var(--marine); }
 .opt.leer canvas { display: none; }
 .opt.leer { justify-content: center; }
-#emblem .opt canvas { height: 34px; }
+#emblem .opt canvas, #emblem2 .opt canvas, #zbZeichen .opt canvas { height: 34px; }
 #boden .opt canvas { height: 52px; }
 #haltung .opt canvas, #ruestung .opt canvas, #ruecken .opt canvas { height: 92px; }
+#pose .opt canvas { height: 70px; }
+.zbliste { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.zbliste .opt img { display: block; width: 100%; height: auto; aspect-ratio: 6 / 5; object-fit: contain; }
 .streifen { display: flex; gap: 8px; margin: 0 -22px 6px; padding: 2px 22px 8px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-left: 22px; overscroll-behavior-x: contain; }
 .streifen .opt { flex: 0 0 96px; scroll-snap-align: start; background: var(--paper); border-color: transparent; }
 .streifen .opt canvas { height: 104px; }
@@ -131,7 +140,19 @@ button { cursor: pointer; touch-action: manipulation; }
 .rolle button { width: 42px; height: 42px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; }
 .rolle button i { width: 27px; height: 27px; border-radius: 50%; background: var(--c); border: 1.5px solid rgba(22, 32, 42, .3); }
 .rolle button[aria-pressed="true"] i { box-shadow: 0 0 0 2.5px var(--sheet), 0 0 0 5px var(--marine); }
+.rollen-titel { margin: 14px 0 2px; font-weight: 600; font-size: 14px; }
 #btnFarbStandard { margin-top: 12px; }
+.row.luft { margin-top: 12px; }
+.zbfarben { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.zbfarbe { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 7px 10px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--sheet); text-align: left; }
+.zbfarbe:hover { border-color: #a9b7c3; }
+.zbfarbe[aria-expanded="true"] { border-color: var(--marine); background: var(--marine-t); box-shadow: inset 0 0 0 1px var(--marine); }
+.zbfarbe i { width: 30px; height: 30px; flex: none; border-radius: 50%; background: var(--c); border: 1.5px solid rgba(22, 32, 42, .28); }
+.zbfarbe span { min-width: 0; line-height: 1.25; font-weight: 500; font-size: 14px; overflow-wrap: anywhere; }
+.zbfarbe small { display: block; font-weight: 400; font-size: 13px; color: var(--ink-3); }
+.stueck { display: flex; align-items: center; gap: 10px; min-height: 52px; border-bottom: 1px solid var(--line-2); }
+.stueck > span { flex: 1; min-width: 0; font-weight: 500; }
+.stueck.aus > span { color: var(--ink-3); }
 
 /* Felder */
 .haken { display: flex; align-items: center; gap: 10px; min-height: 46px; margin: 4px 0; font-weight: 500; cursor: pointer; }

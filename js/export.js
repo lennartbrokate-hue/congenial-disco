@@ -4,7 +4,7 @@ import { meshCheck, fixDegenerates, plateDensity, SWAP_SECONDS, START_SECONDS } 
 import { writeSTL } from './lib/stl.js';
 import { writeProject } from './lib/b3mf.js';
 import { minBreite, minFleck } from './umriss.js';
-import { DRUCK, fmt, mmJeEinheit, safeName, VERSION } from './params.js';
+import { DRUCK, fmt, mmJeEinheit, safeName, baseName, VERSION } from './params.js';
 
 /**
  * Druckeinstellungen, die in der Projektdatei stehen (Abweichungen vom Prozess „0.20mm Standard“):
@@ -115,7 +115,7 @@ export function reportText(res, probleme, rw) {
   for (const g of res.figuren) {
     const m = g.meta;
     L.push(`${g.f.anzahl}× ${g.f.name}: ${fmt(m.hoehe, 1)} mm hoch (bis zum Scheitel ${fmt(m.scheitel, 1)} mm), ${fmt(m.breite, 1)} mm breit, Kontur ${fmt(m.kontur, 2)} mm`);
-    L.push(`  Base ${m.D} mm, Steg ${fmt(m.steg, 1)} × ${fmt(res.T, 1)} × ${fmt(m.tief, 1)} mm, Spiel ${fmt(DRUCK.spiel, 2)} mm je Seite, Klemmrippen ${fmt(g.klemm, 2)} mm³, sonst ${fmt(g.passt, 2)} mm³ Überschneidung`);
+    L.push(`  Base ${baseName(m.form, m.D)}, Steg ${fmt(m.steg, 1)} × ${fmt(res.T, 1)} × ${fmt(m.tief, 1)} mm, Spiel ${fmt(DRUCK.spiel, 2)} mm je Seite, Klemmrippen ${fmt(g.klemm, 2)} mm³, sonst ${fmt(g.passt, 2)} mm³ Überschneidung`);
     L.push(`  Filamente: ${[...g.ids].map((id) => res.filamente.find((f) => f.id === id).label).join(', ')}`);
   }
   L.push('');

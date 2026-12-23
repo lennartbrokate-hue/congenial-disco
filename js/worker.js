@@ -1,13 +1,16 @@
 // worker.js – rechnet im Hintergrund, damit die Oberfläche flüssig bleibt.
-// Nachrichten: build (Vorschau und Richtwerte), export3mf, exportStl, report.
+// Nachrichten: build (Vorschau und Richtwerte), export3mf, exportStl, report; dieselben mit „z“ davor fürs Zubehör.
 import { ManifoldModule, FONT_URLS } from './vendor.js';
 import { initGeo, freeAll } from './lib/geo.js';
 import { registerFont } from './lib/text.js';
 import { buildModel, stellen, zeichnung } from './model.js';
 import { makeProjectFile, makeStlZip, reportText, richtwerte, pruefen, zusammenbau, dateiname } from './export.js';
+import { normalize } from './params.js';
+import { ZUBEHOER, zbWerte } from './zubehoer/katalog.js';
+import { baueForm, formSchluessel, legeAuf, aufstellung, masse, zbRichtwerte, zbHinweise, zbDatei, zbProjektdatei, zbStl, zbBericht, untenVon } from './zubehoer/bauen.js';
 
-let res = null, rw = null, probleme = [], bereit = null;
-const merker = new Map();
+let res = null, rw = null, probleme = [], bereit = null, zb = null; // zb: zuletzt gerechnetes Zubehör
+const merker = new Map(), formen = new Map(); // fertige Geometrie von Figuren und Zubehör
 const post = (msg, transfer) => self.postMessage(msg, transfer || []);
 
 function start() {
@@ -60,6 +63,18 @@ self.onmessage = async (ev) => {
       const bytes = makeStlZip(res);
       post({ type: 'file', id: m.id, bytes }, [bytes.buffer]);
     } else if (m.type === 'report') post({ type: 'file', id: m.id, text: reportText(res, probleme, rw) });
+    else if (m.type === 'zbuild') {
+      const p = normalize(m.params), art = p.zubehoer.id, w = zbWerte(art, p.zubehoer.werte[art]), unten = untenVon(p), key = formSchluessel(art, w, unten);
+      let F = formen.get(key);
+      if (!F) { F = baueForm(art, w, unten, (step) => post({ type: 'progress', id: m.id, step })); if (formen.size > 5) formen.delete(formen.keys().next().value); formen.set(key, F); }
+      const pr = legeAuf(F, w), rz = zbRichtwerte(F, pr), fehler = [...F.probleme, ...pr.probleme], tr = [];
+      zb = { F, w, pr, rz, fehler, unten };
+      freeAll();
+      // Netze nur schicken, wenn die Seite sie noch nicht hat – beim Umfärben bleiben sie gleich
+      const teile = m.habe === key ? null : F.teile.map((t) => ({ name: t.name, koerper: t.K.map((k) => ({ rolle: k.rolle, ...kopie(k.a, tr) })) }));
+      const platten = pr.platten.map((pl) => ({ name: pl.name, turm: pl.turmPos ? { x: pl.turmPos[0], y: pl.turmPos[1], w: pl.turm.ribW, d: pl.turm.ribD } : null, items: pl.items.map((it) => ({ t: it.nr, dreh: it.l.dreh, x: (it.rect[0] + it.rect[2]) / 2 - (it.l.bb[0] + it.l.bb[2]) / 2, y: (it.rect[1] + it.rect[3]) / 2 - (it.l.bb[1] + it.l.bb[3]) / 2 })) }));
+      post({ type: 'zbuilt', id: m.id, art, key, teile, szene: aufstellung(F, w), sicht: ZUBEHOER[art].sicht || 'vorn', platten, farben: w.farben, filamente: pr.filamente, stueck: pr.teile.reduce((s, [, n]) => s + n, 0), masse: masse(F, w), hinweise: zbHinweise(F, w), probleme: fehler, rw: rz, zusammenbau: ZUBEHOER[art].bau, datei: zbDatei(F, w) }, tr);
+    } else if (m.type === 'zexport3mf') { const r = zbProjektdatei(zb.F, zb.pr, m.thumbs || null); post({ type: 'file', id: m.id, bytes: r.bytes }, [r.bytes.buffer]); } else if (m.type === 'zexportStl') { const bytes = zbStl(zb.pr); post({ type: 'file', id: m.id, bytes }, [bytes.buffer]); } else if (m.type === 'zreport') post({ type: 'file', id: m.id, text: zbBericht(zb.F, zb.w, zb.pr, zb.rz, zb.fehler, zb.unten) });
   } catch (e) {
     freeAll();
     post({ type: 'error', id: m.id, message: (e && e.message) || String(e), stack: e && e.stack });
