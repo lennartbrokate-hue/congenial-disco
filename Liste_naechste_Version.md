@@ -4,7 +4,20 @@ Wünsche und offene Punkte. Neue Wünsche aus dem Chat hier und im Wissensspeich
 
 ## Für die nächste Version
 
-Noch keine neuen Wünsche. Dazu kommen die Ergebnisse des Probedrucks (unten, Punkt 1).
+1. **Nur die Vorderseite farbig, Figuren kostensparend drucken** (Lennart, 23.12.2026) – als wählbare Möglichkeit neben der beidseitig farbigen Figur.
+   - *Grob gerechnet* (Claude, Maßstab 32 mm, mit den Richtwerten des Generators):
+
+     | Platte | jetzt | nur vorn farbig, Base ohne eigene Wechsel | dazu 2 statt 3 mm dick |
+     |---|---|---|---|
+     | 1 Ritterin | 47 min, 15 g | 37 min, 11 g | 33 min, 9 g |
+     | 5 Orks | 2 h 20 min, 56 g | 2 h 05 min, 52 g | 1 h 40 min, 36 g |
+     | 10 Goblins | 2 h 40 min, 48 g | 2 h 25 min, 44 g | 2 h 05 min, 31 g |
+
+   - *Was das heißt:* Die einfarbige Rückseite halbiert die Farbwechsel (18 → 9). Bei einer einzelnen Figur merkt man das, auf einer vollen Platte spart es nur rund ein Zehntel der Zeit. Mehr bringt eine dünnere Figur.
+   - *Vorschlag von Claude, noch nicht abgesprochen:* ein Schalter „Sparsam“. Rückseite schwarz, die Konturen als Rillen eingeprägt – das kostet keinen Wechsel. Die Base einfarbig oder mit der Farbe nach unten gedruckt: Ihre Farben liegen heute in denselben Schichten wie die Rückseite und kosten sonst drei Wechsel. Figur 2 mm dick, dazu ein schmalerer Schlitz.
+   - *Noch offen:* Rückseite glatt oder mit Rillen? Halten 2 mm dicke Figuren im Schlitz, ohne dass etwas abbricht (erst nach dem Probedruck zu sagen)? Dieselbe Möglichkeit auch für Mauern, Bäume und Aufsteller beim Zubehör?
+
+Dazu kommen die Ergebnisse des Probedrucks (unten, Punkt 1).
 
 ## Umgesetzt in 3.0 (23.12.2026)
 
